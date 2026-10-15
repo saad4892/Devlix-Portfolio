@@ -42,8 +42,8 @@
 
 html {
   scroll-behavior: smooth;
-  /* Sticky header offset so section anchors land below the nav */
-  scroll-padding-top: 7.5rem;
+  /* Sticky main nav only (top utility bar scrolls away) */
+  scroll-padding-top: 5rem;
 }
 
 /* Theme thin scrollbar */
@@ -420,19 +420,19 @@ button,
   width: fit-content;
 }
 
-/* Image fades in from the left: 0–30% soft (0.1→0.5), 50%+ full */
+/* Image fades in from the top */
 .hero-media-fade {
-  -webkit-mask-image: linear-gradient(to right,
-      rgba(0, 0, 0, 0.1) 0%,
-      rgba(0, 0, 0, 0.5) 30%,
-      rgba(0, 0, 0, 0.85) 45%,
-      #000 50%,
+  -webkit-mask-image: linear-gradient(to bottom,
+      rgba(0, 0, 0, 0.08) 0%,
+      rgba(0, 0, 0, 0.45) 22%,
+      rgba(0, 0, 0, 0.85) 48%,
+      #000 62%,
       #000 100%);
-  mask-image: linear-gradient(to right,
-      rgba(0, 0, 0, 0.1) 0%,
-      rgba(0, 0, 0, 0.5) 30%,
-      rgba(0, 0, 0, 0.85) 45%,
-      #000 50%,
+  mask-image: linear-gradient(to bottom,
+      rgba(0, 0, 0, 0.08) 0%,
+      rgba(0, 0, 0, 0.45) 22%,
+      rgba(0, 0, 0, 0.85) 48%,
+      #000 62%,
       #000 100%);
 }
 
@@ -442,6 +442,19 @@ button,
       rgba(247, 250, 252, 0.92) 40%,
       rgba(247, 250, 252, 0.2) 70%,
       transparent 100%);
+}
+
+.site-header--scrolled {
+  box-shadow: 0 8px 24px rgba(39, 55, 62, 0.08);
+}
+
+.portfolio-tabs {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.portfolio-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 @keyframes hero-fade-up {
@@ -803,6 +816,17 @@ button,
   .stack-cell:nth-last-child(-n + 2) {
     border-bottom: none;
   }
+  .hero-glass-card{
+    backdrop-filter: blur(7px) !important; 
+    background: #0000008a !important;
+    max-width: 250px !important;
+    left:auto !important;  
+    right:20px !important;
+    bottom:20px !important;
+  }
+  .section-shell:has(.logo-marquee){
+    padding: 0px 0 15px !important;
+  }
 }
 
 /* Testimonials */
@@ -920,12 +944,14 @@ button,
 
 /* Glass card over hero image — more transparent + stronger blur */
 .hero-glass-card {
-  background: rgba(39, 55, 62, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  backdrop-filter: blur(22px) saturate(1.35) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(1.35) !important;
-  box-shadow: none;
+  background: rgba(39, 55, 62, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  backdrop-filter: blur(40px) saturate(1.55) !important;
+  -webkit-backdrop-filter: blur(40px) saturate(1.55) !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 28, 0.28);
 }
+
+ 
 
 @media (prefers-reduced-motion: reduce) {
   html {

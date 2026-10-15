@@ -37,29 +37,71 @@ export default function HowItWorks() {
         </div>
 
         <div className="relative mt-14 sm:mt-16">
-          {/* Connector line — desktop */}
+          {/* Connector line — desktop horizontal */}
           <div
             className="pointer-events-none absolute top-6 right-[12.5%] left-[12.5%] hidden h-px bg-border md:block lg:top-7"
             aria-hidden="true"
           />
 
+          {/* Connector line — mobile vertical timeline */}
+          <div
+            className="pointer-events-none absolute top-6 bottom-6 left-1/2 w-px -translate-x-1/2 bg-border md:hidden"
+            aria-hidden="true"
+          />
+
           <ol
-            className="grid gap-10 sm:grid-cols-2 md:grid-cols-4 md:gap-6"
+            className="grid gap-10 md:grid-cols-4 md:gap-6"
             data-reveal-stagger="up"
           >
-            {STEPS.map((step) => (
-              <li key={step.num} className="relative flex flex-col items-center text-center">
-                <span className="process-step-circle relative z-10 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-sm font-medium text-white lg:h-14 lg:w-14 lg:text-base">
-                  {step.num}
-                </span>
-                <h3 className="mt-5 text-lg font-medium tracking-tight text-secondary">
-                  {step.title}
-                </h3>
-                <p className="mt-2 max-w-[200px] text-sm leading-relaxed text-text-secondary">
-                  {step.description}
-                </p>
-              </li>
-            ))}
+            {STEPS.map((step, index) => {
+              const isLeft = index % 2 === 0;
+
+              return (
+                <li
+                  key={step.num}
+                  className="relative grid grid-cols-[1fr_auto_1fr] items-center gap-x-3 md:flex md:flex-col md:items-center md:text-center"
+                >
+                  {/* Left text (odd steps on mobile) */}
+                  <div
+                    className={`md:hidden ${
+                      isLeft ? "text-right" : "invisible pointer-events-none"
+                    }`}
+                    aria-hidden={!isLeft}
+                  >
+                    {isLeft ? (
+                      <StepCopy title={step.title} description={step.description} align="right" />
+                    ) : null}
+                  </div>
+
+                  {/* Center circle */}
+                  <span className="process-step-circle relative z-10 mx-auto flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-medium text-white lg:h-14 lg:w-14 lg:text-base">
+                    {step.num}
+                  </span>
+
+                  {/* Right text (even steps on mobile) */}
+                  <div
+                    className={`md:hidden ${
+                      !isLeft ? "text-left" : "invisible pointer-events-none"
+                    }`}
+                    aria-hidden={isLeft}
+                  >
+                    {!isLeft ? (
+                      <StepCopy title={step.title} description={step.description} align="left" />
+                    ) : null}
+                  </div>
+
+                  {/* Desktop copy under circle */}
+                  <div className="mt-5 hidden md:block">
+                    <h3 className="text-lg font-medium tracking-tight text-secondary">
+                      {step.title}
+                    </h3>
+                    <p className="mt-2 max-w-[200px] text-sm leading-relaxed text-text-secondary">
+                      {step.description}
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
           </ol>
         </div>
 
@@ -73,5 +115,22 @@ export default function HowItWorks() {
         </div>
       </div>
     </section>
+  );
+}
+
+function StepCopy({ title, description, align }) {
+  return (
+    <>
+      <h3 className="text-base font-medium tracking-tight text-secondary sm:text-lg">
+        {title}
+      </h3>
+      <p
+        className={`mt-1.5 text-sm leading-relaxed text-text-secondary ${
+          align === "right" ? "ml-auto" : "mr-auto"
+        } max-w-[9.5rem] sm:max-w-[11rem]`}
+      >
+        {description}
+      </p>
+    </>
   );
 }

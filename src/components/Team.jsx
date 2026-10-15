@@ -6,7 +6,7 @@ const TEAM = [
   {
     name: "Haseeb Ahmad",
     role: "Frontend",
-    image: "/images/team-1.jpeg",
+    image: "/images/team-2.jpeg",
     socials: {
       twitter: "#",
       linkedin: "#",

@@ -72,7 +72,7 @@ export default function Portfolio() {
         </div>
 
         <div
-          className="mt-10 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3"
+          className="portfolio-tabs mt-2.5 flex flex-nowrap items-center gap-2.5 overflow-x-auto sm:mt-10 sm:flex-wrap sm:justify-center sm:gap-3 sm:overflow-visible"
           data-reveal="fade"
         >
           {TABS.map((tab) => {
@@ -82,7 +82,7 @@ export default function Portfolio() {
                 key={tab}
                 type="button"
                 onClick={() => setActive(tab)}
-                className={`portfolio-tab cursor-pointer rounded-full px-5 py-2 text-sm font-medium transition-all duration-300 ${
+                className={`portfolio-tab shrink-0 cursor-pointer rounded-full px-5 py-2 text-sm font-medium transition-all duration-300 ${
                   isActive
                     ? "bg-primary text-white"
                     : "border border-border bg-bg-main text-secondary hover:border-primary hover:text-primary"
@@ -96,14 +96,14 @@ export default function Portfolio() {
 
         <div
           key={active}
-          className="portfolio-grid mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6"
+          className="portfolio-grid mt-[15px] grid grid-cols-2 gap-3 sm:mt-12 sm:gap-5 lg:grid-cols-3 lg:gap-6"
           data-reveal-stagger="up"
         >
           {items.map((project, index) => (
             <Link
               key={`${active}-${project.title}-${index}`}
               href="#contact"
-              className="portfolio-card group relative block aspect-[6/7] overflow-hidden rounded-[1.75rem] sm:aspect-[5/6]"
+              className="portfolio-card group relative block h-[min(48vw,300px)] max-h-[300px] overflow-hidden rounded-2xl sm:h-auto sm:max-h-none sm:aspect-[5/6] sm:rounded-[1.75rem]"
               data-reveal="up"
               style={{ "--reveal-delay": `${index * 100}ms` }}
             >
@@ -112,7 +112,7 @@ export default function Portfolio() {
                 alt={project.title}
                 fill
                 className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-                sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw"
               />
 
               <div
@@ -120,15 +120,17 @@ export default function Portfolio() {
                 aria-hidden="true"
               />
 
-              <span className="absolute top-4 left-4 rounded-full border border-primary/25 bg-primary/35 px-3 py-1 text-xs font-medium text-white backdrop-blur-md">
+              <span className="absolute top-2.5 left-2.5 rounded-full border border-primary/25 bg-primary/35 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur-md sm:top-4 sm:left-4 sm:px-3 sm:py-1 sm:text-xs">
                 {project.year}
               </span>
 
-              <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
-                <h3 className="text-xl font-medium tracking-tight text-white sm:text-2xl">
+              <div className="absolute inset-x-0 bottom-0 p-3 sm:p-6">
+                <h3 className="text-base font-medium tracking-tight text-white sm:text-2xl">
                   {project.title}
                 </h3>
-                <p className="mt-1.5 text-sm text-white/70">{project.meta}</p>
+                <p className="mt-0.5 text-[11px] text-white/70 sm:mt-1.5 sm:text-sm">
+                  {project.meta}
+                </p>
               </div>
             </Link>
           ))}

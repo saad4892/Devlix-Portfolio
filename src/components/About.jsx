@@ -49,16 +49,16 @@ export default function About() {
       <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-2 lg:gap-20">
         {/* Left media */}
         <div
-          className="about-media relative mx-auto w-full max-w-lg lg:max-w-none"
+          className="about-media relative mx-auto w-full max-w-lg py-3 sm:py-4 lg:max-w-none"
           data-reveal="left"
         >
           {/* Soft brand wash behind collage */}
           <div
-            className="pointer-events-none absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-bg-cyan/80 via-bg-light to-transparent sm:-inset-6"
+            className="pointer-events-none absolute -inset-x-4 -inset-y-6 rounded-[2rem] bg-gradient-to-br from-bg-cyan/80 via-bg-light to-transparent sm:-inset-x-6 sm:-inset-y-8"
             aria-hidden="true"
           />
 
-          <div className="relative pt-14 pl-14 sm:pt-16 sm:pl-16">
+          <div className="relative pt-14 pl-9 pb-1 sm:pt-16 sm:pl-16 sm:pb-0">
             {/* Main video — larger frame */}
             <div className="about-video relative aspect-[5/4] w-full overflow-hidden rounded-[1.75rem] bg-secondary sm:aspect-[4/3]">
               <video
@@ -99,24 +99,24 @@ export default function About() {
               ) : null}
             </div>
 
-            {/* Team image — portrait card overlapping top-left */}
-            <div className="absolute top-0 left-0 z-30 w-[44%] max-w-[190px] sm:w-[40%] sm:max-w-[200px]">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-[1.35rem] ring-4 ring-bg-main">
+            {/* Overlay card — smaller on mobile only */}
+            <div className="absolute top-0 left-0 z-30 w-[30%] max-w-[108px] sm:w-[40%] sm:max-w-[200px]">
+              <div className="relative aspect-square overflow-hidden rounded-[1rem] ring-4 ring-bg-main sm:aspect-[4/5] sm:rounded-[1.35rem]">
                 <Image
                   src="/images/team-members.webp"
                   alt="Devlix team members"
                   fill
                   className="object-cover object-[center_30%]"
-                  sizes="200px"
+                  sizes="(max-width: 640px) 108px, 200px"
                   priority
                 />
 
-                <div className="absolute inset-0 flex items-center justify-center bg-secondary/10 p-2.5">
-                  <div className="flex min-h-[88px] w-[88%] max-w-[110px] flex-col items-center justify-center rounded-2xl bg-primary px-2.5 py-2.5 text-center">
-                    <p className="text-2xl font-medium leading-none tracking-tight text-white sm:text-3xl">
+                <div className="absolute inset-0 flex items-center justify-center bg-secondary/10 p-1.5 sm:p-2.5">
+                  <div className="flex min-h-[64px] w-[90%] max-w-[88px] flex-col items-center justify-center rounded-xl bg-primary px-1.5 py-1.5 text-center sm:min-h-[88px] sm:max-w-[110px] sm:rounded-2xl sm:px-2.5 sm:py-2.5">
+                    <p className="text-lg font-medium leading-none tracking-tight text-white sm:text-3xl">
                       50+
                     </p>
-                    <p className="mt-1.5 text-[10px] font-normal leading-snug text-white/95 sm:text-[11px]">
+                    <p className="mt-1 text-[8px] font-normal leading-snug text-white/95 sm:mt-1.5 sm:text-[11px]">
                       Projects Completed
                     </p>
                   </div>
