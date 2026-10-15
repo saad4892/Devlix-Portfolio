@@ -100,23 +100,23 @@ export default function About() {
             </div>
 
             {/* Team image — portrait card overlapping top-left */}
-            <div className="absolute top-0 left-0 z-30 w-[46%] max-w-[210px] sm:w-[42%] sm:max-w-[230px]">
-              <div className="relative aspect-[3/4] overflow-hidden rounded-[1.35rem] ring-4 ring-bg-main">
+            <div className="absolute top-0 left-0 z-30 w-[44%] max-w-[190px] sm:w-[40%] sm:max-w-[200px]">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-[1.35rem] ring-4 ring-bg-main">
                 <Image
                   src="/images/team-members.webp"
                   alt="Devlix team members"
                   fill
                   className="object-cover object-[center_30%]"
-                  sizes="230px"
+                  sizes="200px"
                   priority
                 />
 
-                <div className="absolute inset-0 flex items-center justify-center bg-secondary/10 p-3">
-                  <div className="flex min-h-[104px] w-[88%] max-w-[120px] flex-col items-center justify-center rounded-2xl bg-primary px-3 py-3 text-center">
-                    <p className="text-3xl font-medium leading-none tracking-tight text-white sm:text-4xl">
+                <div className="absolute inset-0 flex items-center justify-center bg-secondary/10 p-2.5">
+                  <div className="flex min-h-[88px] w-[88%] max-w-[110px] flex-col items-center justify-center rounded-2xl bg-primary px-2.5 py-2.5 text-center">
+                    <p className="text-2xl font-medium leading-none tracking-tight text-white sm:text-3xl">
                       50+
                     </p>
-                    <p className="mt-2 text-[11px] font-normal leading-snug text-white/95 sm:text-xs">
+                    <p className="mt-1.5 text-[10px] font-normal leading-snug text-white/95 sm:text-[11px]">
                       Projects Completed
                     </p>
                   </div>

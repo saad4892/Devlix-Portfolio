@@ -7,7 +7,6 @@ export default function CustomCursor() {
   const ringRef = useRef(null);
   const mouse = useRef({ x: -100, y: -100 });
   const ringPos = useRef({ x: -100, y: -100 });
-  const hovering = useRef(false);
   const rafRef = useRef(0);
 
   useEffect(() => {
@@ -19,15 +18,9 @@ export default function CustomCursor() {
     const ring = ringRef.current;
     if (!dot || !ring) return undefined;
 
-    document.documentElement.classList.add("has-custom-cursor");
+    document.documentElement.classList.remove("has-custom-cursor");
     dot.classList.add("is-ready");
     ring.classList.add("is-ready");
-
-    const setHover = (on) => {
-      hovering.current = on;
-      dot.classList.toggle("is-hover", on);
-      ring.classList.toggle("is-hover", on);
-    };
 
     const isInteractive = (target) => {
       if (!(target instanceof Element)) return false;
@@ -43,22 +36,27 @@ export default function CustomCursor() {
       mouse.current.y = event.clientY;
       dot.classList.add("is-visible");
       ring.classList.add("is-visible");
-      // Dot follows instantly
       dot.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0) translate(-50%, -50%)`;
     };
 
     const onOver = (event) => {
-      if (isInteractive(event.target)) setHover(true);
+      if (isInteractive(event.target)) {
+        dot.classList.add("is-hover");
+        ring.classList.add("is-hover");
+      }
     };
 
     const onOut = (event) => {
       const next = event.relatedTarget;
-      if (isInteractive(event.target) && !isInteractive(next)) setHover(false);
+      if (isInteractive(event.target) && !isInteractive(next)) {
+        dot.classList.remove("is-hover");
+        ring.classList.remove("is-hover");
+      }
     };
 
     const onLeaveWindow = () => {
-      dot.classList.remove("is-visible");
-      ring.classList.remove("is-visible");
+      dot.classList.remove("is-visible", "is-hover");
+      ring.classList.remove("is-visible", "is-hover");
     };
 
     const animate = () => {
@@ -75,7 +73,6 @@ export default function CustomCursor() {
     rafRef.current = requestAnimationFrame(animate);
 
     return () => {
-      document.documentElement.classList.remove("has-custom-cursor");
       window.removeEventListener("mousemove", onMove);
       document.removeEventListener("mouseover", onOver);
       document.removeEventListener("mouseout", onOut);
@@ -86,7 +83,9 @@ export default function CustomCursor() {
 
   return (
     <div className="custom-cursor-root" aria-hidden="true">
-      <div ref={ringRef} className="custom-cursor-ring" />
+      <div ref={ringRef} className="custom-cursor-ring">
+        <span className="custom-cursor-ring-inner" />
+      </div>
       <div ref={dotRef} className="custom-cursor-dot" />
     </div>
   );
