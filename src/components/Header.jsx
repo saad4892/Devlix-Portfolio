@@ -2,29 +2,32 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 const NAV_LINKS = [
-  { label: "Home", href: "#home" },
-  { label: "About", href: "#about" },
-  { label: "Services", href: "#services" },
-  { label: "Portfolio", href: "#portfolio" },
-  { label: "Packages", href: "#packages" },
-  { label: "Blogs", href: "#blogs" },
-  { label: "Contact", href: "#contact" },
+  { label: "Home", href: "/#home" },
+  { label: "About", href: "/#about" },
+  { label: "Services", href: "/services" },
+  { label: "Portfolio", href: "/#portfolio" },
+  { label: "Packages", href: "/#packages" },
+  { label: "Blogs", href: "/#blogs" },
+  { label: "Contact", href: "/#contact" },
 ];
 
 const UTILITY_LINKS = [
-  { label: "Team", href: "#team" },
-  { label: "FAQ", href: "#faq" },
-  { label: "Newsletter", href: "#newsletter" },
+  { label: "Team", href: "/#team" },
+  { label: "FAQ", href: "/#faq" },
+  { label: "Newsletter", href: "/#newsletter" },
 ];
 
 export default function Header() {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [navHidden, setNavHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const lastY = useRef(0);
+  const onServices = pathname === "/services";
 
   useEffect(() => {
     lastY.current = window.scrollY;
@@ -101,7 +104,7 @@ export default function Header() {
         } ${scrolled ? "site-header--scrolled" : ""}`}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
-          <Link href="#home" className="shrink-0" aria-label="Devlix home">
+          <Link href="/" className="shrink-0" aria-label="Devlix home">
             <Image
               src="/images/devlix-logo.png"
               alt="Devlix Solution"
@@ -118,7 +121,10 @@ export default function Header() {
                 key={link.href}
                 href={link.href}
                 className={`link-underline link-underline--primary text-[15px] font-medium transition-colors hover:text-primary ${
-                  link.href === "#home" ? "text-primary" : "text-text-primary"
+                  (onServices && link.href === "/services") ||
+                  (!onServices && link.href === "/#home")
+                    ? "text-primary"
+                    : "text-text-primary"
                 }`}
               >
                 {link.label}
@@ -128,8 +134,8 @@ export default function Header() {
 
           <div className="flex items-center gap-3">
             <Link
-              href="#contact"
-              className="btn-scale-fill btn-scale-fill--primary hidden rounded-md px-5 py-2.5 text-sm font-medium sm:inline-flex"
+              href="/#contact"
+              className="btn-scale-fill btn-scale-fill--primary hidden rounded-full px-5 py-2.5 text-sm font-medium sm:inline-flex"
             >
               Get Consultation
             </Link>
@@ -173,7 +179,7 @@ export default function Header() {
           }`}
         >
           <div className="flex items-center justify-between border-b border-border px-5 py-4">
-            <Link href="#home" onClick={closeMenu} aria-label="Devlix home">
+            <Link href="/" onClick={closeMenu} aria-label="Devlix home">
               <Image
                 src="/images/devlix-logo.png"
                 alt="Devlix Solution"
@@ -201,20 +207,25 @@ export default function Header() {
           </div>
 
           <nav className="flex flex-1 flex-col gap-1 overflow-y-auto px-5 py-6" aria-label="Mobile">
-            {NAV_LINKS.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`rounded-xl px-4 py-3.5 text-lg font-medium transition-colors ${
-                  link.href === "#home"
-                    ? "bg-bg-cyan text-primary"
-                    : "text-secondary hover:bg-bg-light hover:text-primary"
-                }`}
-                onClick={closeMenu}
-              >
-                {link.label}
-              </Link>
-            ))}
+            {NAV_LINKS.map((link) => {
+              const active =
+                (onServices && link.href === "/services") ||
+                (!onServices && link.href === "/#home");
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={`rounded-xl px-4 py-3.5 text-lg font-medium transition-colors ${
+                    active
+                      ? "bg-bg-cyan text-primary"
+                      : "text-secondary hover:bg-bg-light hover:text-primary"
+                  }`}
+                  onClick={closeMenu}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
 
             <div className="mt-4 border-t border-border pt-4">
               {UTILITY_LINKS.map((link) => (
@@ -232,8 +243,8 @@ export default function Header() {
 
           <div className="border-t border-border px-5 py-5">
             <Link
-              href="#contact"
-              className="btn-scale-fill btn-scale-fill--primary flex w-full items-center justify-center rounded-md px-5 py-3.5 text-sm font-medium"
+              href="/#contact"
+              className="btn-scale-fill btn-scale-fill--primary flex w-full items-center justify-center rounded-full px-5 py-3.5 text-sm font-medium"
               onClick={closeMenu}
             >
               Get Consultation

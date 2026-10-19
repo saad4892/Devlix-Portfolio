@@ -4,12 +4,12 @@ import { FaLinkedinIn, FaXTwitter } from "react-icons/fa6";
 import { FiGithub, FiMail, FiMapPin, FiPhone } from "react-icons/fi";
 
 const QUICK_LINKS = [
-  { label: "About", href: "#about" },
-  { label: "Services", href: "#services" },
-  { label: "Portfolio", href: "#portfolio" },
-  { label: "Packages", href: "#packages" },
-  { label: "Blogs", href: "#blogs" },
-  { label: "Contact", href: "#contact" },
+  { label: "About", href: "/#about" },
+  { label: "Services", href: "/services" },
+  { label: "Portfolio", href: "/#portfolio" },
+  { label: "Packages", href: "/#packages" },
+  { label: "Blogs", href: "/#blogs" },
+  { label: "Contact", href: "/#contact" },
 ];
 
 const SOCIALS = [

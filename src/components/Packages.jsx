@@ -46,7 +46,10 @@ export default function Packages() {
   const periodLabel = billing === "monthly" ? "Month" : "Week";
 
   return (
-    <section id="packages" className="section-shell bg-bg-light">
+    <section
+      id="packages"
+      className="section-shell overflow-hidden rounded-t-[2rem] bg-bg-light sm:rounded-t-[2.5rem]"
+    >
       <div className="mx-auto max-w-7xl">
         <div className="mx-auto max-w-2xl text-center" data-reveal="up">
           <p className="text-xs font-medium tracking-[0.16em] text-primary uppercase">
@@ -105,12 +108,12 @@ export default function Packages() {
                 style={{ "--reveal-delay": `${index * 110}ms` }}
                 className={`package-card group relative flex flex-col rounded-[1.75rem] border p-7 sm:p-8 ${
                   plan.featured
-                    ? "z-10 border-transparent bg-primary pt-[calc(1.75rem+24px)] text-white shadow-[0_18px_44px_rgba(54,178,204,0.3)] sm:pt-[calc(2rem+24px)]"
+                    ? "package-card--featured z-10 border-transparent pt-[calc(1.75rem+24px)] text-white shadow-[0_18px_44px_rgba(39,55,62,0.28)] sm:pt-[calc(2rem+24px)]"
                     : "border-border bg-bg-main text-secondary shadow-none"
                 }`}
               >
                 {plan.featured ? (
-                  <span className="absolute top-5 right-5 rounded-full bg-secondary px-3 py-1 text-[11px] font-medium tracking-wide text-white uppercase sm:top-6 sm:right-6">
+                  <span className="absolute top-5 right-5 rounded-full bg-primary px-3 py-1 text-[11px] font-medium tracking-wide text-white uppercase sm:top-6 sm:right-6">
                     Best Selling
                   </span>
                 ) : null}
@@ -173,11 +176,7 @@ export default function Packages() {
 
                 <Link
                   href="#contact"
-                  className={`btn-scale-fill mt-9 inline-flex items-center justify-center rounded-full px-6 py-3.5 text-sm font-medium ${
-                    plan.featured
-                      ? "btn-scale-fill--secondary"
-                      : "btn-scale-fill--primary"
-                  }`}
+                  className="btn-scale-fill btn-scale-fill--primary mt-9 inline-flex items-center justify-center rounded-full px-6 py-3.5 text-sm font-medium"
                 >
                   <span className="relative z-10">Get Started</span>
                 </Link>

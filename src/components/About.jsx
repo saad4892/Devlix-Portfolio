@@ -164,7 +164,7 @@ export default function About() {
 
           <Link
             href="#contact"
-            className="btn-scale-fill btn-scale-fill--primary mt-9 inline-flex items-center justify-center rounded-md px-7 py-3.5 text-sm font-medium"
+            className="btn-scale-fill btn-scale-fill--primary mt-9 inline-flex items-center justify-center rounded-full px-7 py-3.5 text-sm font-medium"
           >
             Learn More About Us
           </Link>

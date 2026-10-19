@@ -47,7 +47,10 @@ const TEAM = [
 
 export default function Team() {
   return (
-    <section id="team" className="section-shell bg-bg-light">
+    <section
+      id="team"
+      className="section-shell overflow-hidden rounded-t-[2rem] bg-bg-light sm:rounded-t-[2.5rem]"
+    >
       <div className="mx-auto max-w-7xl">
         <div className="mx-auto max-w-2xl text-center" data-reveal="up">
           <p className="text-xs font-medium tracking-[0.16em] text-primary uppercase">

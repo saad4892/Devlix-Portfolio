@@ -29,7 +29,10 @@ export default function FAQ() {
   const [open, setOpen] = useState(0);
 
   return (
-    <section id="faq" className="section-shell bg-bg-light">
+    <section
+      id="faq"
+      className="section-shell overflow-hidden rounded-t-[2rem] bg-bg-light sm:rounded-t-[2.5rem]"
+    >
       <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 lg:items-start">
         <div data-reveal="left">
           <h2 className="text-3xl font-medium tracking-tight text-secondary sm:text-4xl">

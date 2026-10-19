@@ -69,7 +69,10 @@ export default function Testimonials() {
   ];
 
   return (
-    <section id="testimonials" className="testimonials-section section-shell">
+    <section
+      id="testimonials"
+      className="testimonials-section section-shell overflow-hidden rounded-t-[2rem] sm:rounded-t-[2.5rem]"
+    >
       <div className="relative mx-auto max-w-7xl overflow-hidden">
         <div
           className="testimonials-arc pointer-events-none absolute top-8 left-1/2 h-[220px] w-[120%] max-w-5xl -translate-x-1/2"

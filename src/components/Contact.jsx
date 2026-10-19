@@ -176,7 +176,7 @@ export default function Contact() {
 
               <button
                 type="submit"
-                className="btn-scale-fill btn-scale-fill--primary mt-5 inline-flex items-center justify-center rounded-lg px-8 py-3.5 text-sm font-medium"
+                className="btn-scale-fill btn-scale-fill--primary mt-5 inline-flex items-center justify-center rounded-full px-8 py-3.5 text-sm font-medium"
               >
                 <span className="relative z-10">Submit Now</span>
               </button>
