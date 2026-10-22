@@ -20,6 +20,6 @@ export const env = {
     return required("ADMIN_PASSWORD");
   },
   get siteName() {
-    return process.env.NEXT_PUBLIC_SITE_NAME || "Devlix";
+    return process.env.NEXT_PUBLIC_SITE_NAME || "Site";
   },
 };
