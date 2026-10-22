@@ -1,7 +1,10 @@
 import CustomCursor from "@/components/CustomCursor";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
+import { getSiteSettings } from "@/lib/content";
 import "./globals.css";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Devlix",
@@ -11,7 +14,9 @@ export const metadata = {
   },
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const settings = await getSiteSettings();
+
   return (
     <html lang="en" className="h-full">
       <head>
@@ -31,9 +36,9 @@ export default function RootLayout({ children }) {
         suppressHydrationWarning
       >
         <CustomCursor />
-        <Header />
+        <Header settings={settings} />
         {children}
-        <Footer />
+        <Footer settings={settings} />
       </body>
     </html>
   );

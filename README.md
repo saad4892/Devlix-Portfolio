@@ -17,6 +17,58 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run build` | Production build |
 | `npm start` | Serve production build |
 | `npm run lint` | ESLint |
+| `npm run seed` | Seed MongoDB (admin + CMS content) |
+| `npm run check:deploy-env` | Verify required env keys for Netlify/Cloudinary |
+| `npm run smoke` | Smoke-test public + admin APIs against a base URL |
+
+---
+
+## Live demo (Netlify)
+
+Single Next.js app (public site + `/admin` CMS + API routes). Do **not** use static export.
+
+### 1. Env vars (Netlify → Site settings → Environment variables)
+
+Copy from [`.env.example`](.env.example):
+
+| Key | Notes |
+|-----|--------|
+| `MONGODB_URI` | Atlas connection string (`mongodb://` if SRV fails) |
+| `JWT_SECRET` | Long random string |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | CMS login at `/admin/login` |
+| `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Admin image/video uploads |
+| `NEXT_PUBLIC_SITE_NAME` | Optional |
+
+Local check: `npm run check:deploy-env`
+
+### 2. MongoDB Atlas (required before seed / APIs)
+
+1. Atlas → **Network Access** → Add IP Address → **Allow Access from Anywhere** (`0.0.0.0/0`) for the demo  
+2. Confirm the same `MONGODB_URI` works locally (`npm run seed`)  
+3. Mirror that URI in Netlify env (see [`netlify-env.example`](netlify-env.example))
+
+Without this step, leads/admin/seed return 500 (IP not whitelisted).
+
+### 3. Deploy
+
+- Connect the GitHub repo in Netlify
+- Build uses [`netlify.toml`](netlify.toml) (`npm run build` + `@netlify/plugin-nextjs`)
+- Set env from [`.env.example`](.env.example) / [`netlify-env.example`](netlify-env.example) (include Cloudinary)
+- After first deploy, seed once: `npm run seed` with prod `MONGODB_URI` in `.env.local` (or POST `/api/admin/seed` while logged in)
+
+### 4. Smoke test
+
+```bash
+npm run check:deploy-env
+npm run seed
+npm run smoke https://YOUR-SITE.netlify.app
+# optional Cloudinary upload check (needs CLOUDINARY_* set):
+SMOKE_UPLOAD=1 npm run smoke https://YOUR-SITE.netlify.app
+```
+
+Admin: `/admin/login` · uploads return `https://res.cloudinary.com/...` URLs · videos capped at ~12MB on serverless (larger demo clips stay under `/public`).
+
+**Fallback:** if the Netlify Next 16 adapter fails, deploy the same app on Vercel with the same env/Cloudinary/Atlas.
 
 ---
 
@@ -31,7 +83,9 @@ Open [http://localhost:3000](http://localhost:3000).
 | `package.json` | Project name, scripts, dependencies | npm / Node tooling |
 | `package-lock.json` | Locked dependency versions | `npm install` |
 | `.gitignore` | Git ignore rules (`.next`, `node_modules`, env, etc.) | Git |
-| `next.config.mjs` | Next.js config (React Compiler, Tailwind Turbopack) | Next.js build & `next dev` |
+| `next.config.mjs` | Next.js config (React Compiler, Tailwind Turbopack, Cloudinary images) | Next.js build & `next dev` |
+| `netlify.toml` | Netlify build + `@netlify/plugin-nextjs` | Netlify deploys |
+| `.env.example` | Required env keys (Mongo, JWT, admin, Cloudinary) | Local + Netlify env setup |
 | `jsconfig.json` | Path alias `@/*` → `./src/*` | Imports like `@/components/...` |
 | `eslint.config.mjs` | ESLint rules (Next.js core-web-vitals) | `npm run lint` |
 | `AGENTS.md` | Auto-generated Next.js agent notes | Cursor / AI tooling (recreated by `next dev`) |

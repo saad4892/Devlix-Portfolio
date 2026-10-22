@@ -4,16 +4,28 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-const FEATURES = [
+const DEFAULT_FEATURES = [
   "Custom Software & Web Apps",
   "Clean, Scalable Code",
   "On-Time Project Delivery",
   "Dedicated Tech Support",
 ];
 
-export default function About() {
+export default function About({ content, statsItems = [] }) {
+  const data = content || {};
+  const FEATURES = data.features?.length ? data.features : DEFAULT_FEATURES;
   const [playing, setPlaying] = useState(false);
   const videoRef = useRef(null);
+
+  const projectStat =
+    statsItems.find((s) =>
+      /project/i.test(String(s.label || ""))
+    ) || statsItems[0];
+  const overlayValue = projectStat
+    ? `${projectStat.value ?? ""}${projectStat.suffix || ""}`
+    : data.overlayStat || "50+";
+  const overlayLabel =
+    projectStat?.label || data.overlayLabel || "Projects Completed";
 
   useEffect(() => {
     const video = videoRef.current;
@@ -30,7 +42,7 @@ export default function About() {
     video.addEventListener("loadeddata", showFirstFrame);
     if (video.readyState >= 2) showFirstFrame();
     return () => video.removeEventListener("loadeddata", showFirstFrame);
-  }, []);
+  }, [data.video]);
 
   const handlePlay = async () => {
     const video = videoRef.current;
@@ -64,7 +76,7 @@ export default function About() {
               <video
                 ref={videoRef}
                 className="h-full w-full object-cover"
-                src="/hero-video-lg.mp4"
+                src={data.video || "/hero-video-lg.mp4"}
                 playsInline
                 preload="auto"
                 muted={!playing}
@@ -103,7 +115,7 @@ export default function About() {
             <div className="absolute top-0 left-0 z-30 w-[30%] max-w-[108px] sm:w-[40%] sm:max-w-[200px]">
               <div className="relative aspect-square overflow-hidden rounded-[1rem] ring-4 ring-bg-main sm:aspect-[4/5] sm:rounded-[1.35rem]">
                 <Image
-                  src="/images/team-members.webp"
+                  src={data.overlayImage || "/images/team-members.webp"}
                   alt="Devlix team members"
                   fill
                   className="object-cover object-[center_30%]"
@@ -114,10 +126,10 @@ export default function About() {
                 <div className="absolute inset-0 flex items-center justify-center bg-secondary/10 p-1.5 sm:p-2.5">
                   <div className="flex min-h-[64px] w-[90%] max-w-[88px] flex-col items-center justify-center rounded-xl bg-primary px-1.5 py-1.5 text-center sm:min-h-[88px] sm:max-w-[110px] sm:rounded-2xl sm:px-2.5 sm:py-2.5">
                     <p className="text-lg font-medium leading-none tracking-tight text-white sm:text-3xl">
-                      50+
+                      {overlayValue}
                     </p>
                     <p className="mt-1 text-[8px] font-normal leading-snug text-white/95 sm:mt-1.5 sm:text-[11px]">
-                      Projects Completed
+                      {overlayLabel}
                     </p>
                   </div>
                 </div>
@@ -129,18 +141,19 @@ export default function About() {
         {/* Right content */}
         <div className="lg:pl-2" data-reveal="right">
           <p className="text-xs font-medium tracking-[0.16em] text-primary uppercase">
-            About Us
+            {data.eyebrow || "About Us"}
           </p>
 
           <h2 className="mt-3 text-3xl font-medium tracking-tight text-secondary sm:text-4xl lg:text-[2.75rem] lg:leading-[1.15]">
-            Software That Ships.
-            <span className="mt-1 block text-primary">Results That Scale.</span>
+            {data.title || "Software That Ships."}
+            <span className="mt-1 block text-primary">
+              {data.titleAccent || "Results That Scale."}
+            </span>
           </h2>
 
           <p className="mt-5 max-w-xl text-base leading-relaxed text-text-secondary sm:text-lg">
-            Devlix is a software house of engineers, designers, and growth
-            specialists. We build websites, custom software, and SEO systems
-            that help businesses launch faster and grow with confidence.
+            {data.description ||
+              "Devlix is a software house of engineers, designers, and growth specialists. We build websites, custom software, and SEO systems that help businesses launch faster and grow with confidence."}
           </p>
 
           <ul className="mt-8 grid gap-3.5 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-3.5">
@@ -163,10 +176,10 @@ export default function About() {
           </ul>
 
           <Link
-            href="#contact"
+            href={data.ctaHref || "#contact"}
             className="btn-scale-fill btn-scale-fill--primary mt-9 inline-flex items-center justify-center rounded-full px-7 py-3.5 text-sm font-medium"
           >
-            Learn More About Us
+            {data.ctaLabel || "Learn More About Us"}
           </Link>
         </div>
       </div>

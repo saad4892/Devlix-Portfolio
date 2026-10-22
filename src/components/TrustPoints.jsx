@@ -27,16 +27,38 @@ const POINTS = [
   },
 ];
 
-export default function TrustPoints() {
+const ICON_MAP = {
+  clock: FiClock,
+  shield: FiShield,
+  zap: FiZap,
+  headphones: FiHeadphones,
+};
+
+export default function TrustPoints({ content }) {
+  const items = content?.items?.length
+    ? content.items.map((item) => ({
+        ...item,
+        Icon: ICON_MAP[item.icon] || FiClock,
+        tone:
+          item.icon === "shield"
+            ? "bg-mint/20 text-mint"
+            : item.icon === "zap"
+              ? "bg-blue/15 text-blue"
+              : item.icon === "headphones"
+                ? "bg-amber/20 text-amber"
+                : "bg-primary/15 text-primary",
+      }))
+    : POINTS;
+
   return (
     <section id="trust" className="section-shell bg-bg-main" aria-label="Why clients trust Devlix">
       <div className="mx-auto max-w-7xl">
         <div className="mx-auto max-w-2xl text-center" data-reveal="up">
           <p className="text-xs font-medium tracking-[0.16em] text-primary uppercase">
-            Why Trust Us
+            {content?.eyebrow || "Why Trust Us"}
           </p>
           <h2 className="mt-3 text-3xl font-medium tracking-tight text-secondary sm:text-4xl">
-            Built on Results You Can Rely On
+            {content?.title || "Built on Results You Can Rely On"}
           </h2>
         </div>
 
@@ -44,7 +66,7 @@ export default function TrustPoints() {
           className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
           data-reveal-stagger="up"
         >
-          {POINTS.map(({ title, text, Icon, tone }, index) => (
+          {items.map(({ title, text, Icon, tone }, index) => (
             <article
               key={title}
               data-reveal="up"

@@ -1,8 +1,10 @@
 import Link from "next/link";
 import ServiceIcon from "@/components/ServiceIcon";
-import { SERVICES } from "@/data/services";
+import { HOME_SECTIONS } from "@/lib/seed-data";
 
-export default function Services() {
+export default function Services({ content, services = [] }) {
+  const intro = { ...HOME_SECTIONS.servicesIntro, ...content };
+
   return (
     <section
       id="services"
@@ -11,10 +13,10 @@ export default function Services() {
       <div className="mx-auto max-w-7xl">
         <div className="mx-auto max-w-2xl text-center" data-reveal="up">
           <p className="text-xs font-medium tracking-[0.16em] text-primary uppercase">
-            Our Services
+            {intro.eyebrow}
           </p>
           <h2 className="mt-3 text-3xl font-medium tracking-tight text-white sm:text-4xl lg:text-[2.6rem]">
-            Everything You Need Under One Roof
+            {intro.title}
           </h2>
         </div>
 
@@ -22,9 +24,9 @@ export default function Services() {
           className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6"
           data-reveal-stagger="up"
         >
-          {SERVICES.map((service) => (
+          {services.map((service) => (
             <Link
-              key={service.slug}
+              key={service.slug || service._id}
               href={`/services/${service.slug}`}
               className="service-card card-scale-fill group rounded-2xl p-6 sm:p-7"
             >
@@ -45,10 +47,10 @@ export default function Services() {
 
         <div className="mt-12 flex justify-center" data-reveal="fade">
           <Link
-            href="/services"
+            href={intro.buttonHref || "/services"}
             className="btn-scale-fill inline-flex items-center justify-center rounded-full bg-primary px-8 py-3.5 text-sm font-medium text-white"
           >
-            <span className="relative z-10">See More</span>
+            <span className="relative z-10">{intro.buttonLabel || "See More"}</span>
           </Link>
         </div>
       </div>

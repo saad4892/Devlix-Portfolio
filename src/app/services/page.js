@@ -5,6 +5,7 @@ import ServicesExcellence from "@/components/ServicesExcellence";
 import ServicesPageHero from "@/components/ServicesPageHero";
 import ServicesPageList from "@/components/ServicesPageList";
 import ServicesProcess from "@/components/ServicesProcess";
+import { getPublishedPackages, getPublishedServices } from "@/lib/content";
 
 export const metadata = {
   title: "Services | Devlix",
@@ -12,15 +13,20 @@ export const metadata = {
     "Specialized digital solutions built for accelerated growth — software, web, and SEO by Devlix.",
 };
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const [services, packagesData] = await Promise.all([
+    getPublishedServices(),
+    getPublishedPackages(),
+  ]);
+
   return (
     <main className="flex flex-1 flex-col">
       <ScrollAnimations />
       <ServicesPageHero />
-      <ServicesPageList />
+      <ServicesPageList services={services} />
       <ServicesExcellence />
       <ServicesProcess />
-      <Packages />
+      <Packages content={packagesData.intro} plans={packagesData.plans} />
       <ServicesEstimate />
     </main>
   );

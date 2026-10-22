@@ -2,50 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { FaGlobe, FaLinkedinIn, FaXTwitter } from "react-icons/fa6";
 
-const TEAM = [
-  {
-    name: "Haseeb Ahmad",
-    role: "Frontend",
-    image: "/images/team-2.jpeg",
-    socials: {
-      twitter: "#",
-      linkedin: "#",
-      website: "#",
-    },
-  },
-  {
-    name: "James Carter",
-    role: "UI Designer",
-    image: "/images/men-1.webp",
-    socials: {
-      twitter: "#",
-      linkedin: "#",
-      website: "#",
-    },
-  },
-  {
-    name: "Sophie Bennett",
-    role: "Backend",
-    image: "/images/men-2.webp",
-    socials: {
-      twitter: "#",
-      linkedin: "#",
-      website: "#",
-    },
-  },
-  {
-    name: "Daniel Brooks",
-    role: "Full Stack",
-    image: "/images/men-3.webp",
-    socials: {
-      twitter: "#",
-      linkedin: "#",
-      website: "#",
-    },
-  },
-];
+export default function Team({ content, members = [] }) {
+  const list = members.length ? members : [];
 
-export default function Team() {
   return (
     <section
       id="team"
@@ -54,10 +13,10 @@ export default function Team() {
       <div className="mx-auto max-w-7xl">
         <div className="mx-auto max-w-2xl text-center" data-reveal="up">
           <p className="text-xs font-medium tracking-[0.16em] text-primary uppercase">
-            Our Team
+            {content?.eyebrow || "Our Team"}
           </p>
           <h2 className="mt-3 text-3xl font-medium tracking-tight text-secondary sm:text-4xl">
-            Meet the People Behind The Magic
+            {content?.title || "Meet the People Behind The Magic"}
           </h2>
         </div>
 
@@ -65,9 +24,10 @@ export default function Team() {
           className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
           data-reveal-stagger="up"
         >
-          {TEAM.map((member, index) => (
-            <article
-              key={member.name}
+          {list.map((member, index) => (
+            <Link
+              key={member.slug || member.name}
+              href={member.slug ? `/team/${member.slug}` : "/team"}
               className="team-card card-scale-fill group items-center rounded-3xl border border-border px-6 py-10 text-center shadow-[0_12px_40px_rgba(39,55,62,0.06)] hover:border-transparent"
               data-reveal="up"
               style={{ "--reveal-delay": `${index * 110}ms` }}
@@ -83,7 +43,7 @@ export default function Team() {
                 />
                 <div className="relative h-36 w-36 overflow-hidden rounded-full ring-4 ring-bg-main shadow-md">
                   <Image
-                    src={member.image}
+                    src={member.image || "/images/men-1.webp"}
                     alt={member.name}
                     fill
                     sizes="144px"
@@ -100,32 +60,39 @@ export default function Team() {
               </p>
 
               <div className="relative z-10 mt-6 flex items-center justify-center gap-3">
-                <SocialLink href={member.socials.twitter} label={`${member.name} on X`}>
+                <SocialIcon>
                   <FaXTwitter size={14} />
-                </SocialLink>
-                <SocialLink href={member.socials.linkedin} label={`${member.name} on LinkedIn`}>
+                </SocialIcon>
+                <SocialIcon>
                   <FaLinkedinIn size={14} />
-                </SocialLink>
-                <SocialLink href={member.socials.website} label={`${member.name} website`}>
+                </SocialIcon>
+                <SocialIcon>
                   <FaGlobe size={14} />
-                </SocialLink>
+                </SocialIcon>
               </div>
-            </article>
+            </Link>
           ))}
         </div>
+
+        {list.length ? (
+          <div className="mt-10 flex justify-center" data-reveal="up">
+            <Link
+              href="/team"
+              className="btn-scale-fill btn-scale-fill--outline inline-flex items-center justify-center rounded-full px-7 py-3 text-sm font-medium"
+            >
+              View All Team
+            </Link>
+          </div>
+        ) : null}
       </div>
     </section>
   );
 }
 
-function SocialLink({ href, label, children }) {
+function SocialIcon({ children }) {
   return (
-    <Link
-      href={href}
-      aria-label={label}
-      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-main text-text-secondary transition-colors duration-300 hover:border-primary hover:bg-primary hover:text-white group-hover:border-white/30 group-hover:bg-white/15 group-hover:text-white"
-    >
+    <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-main text-text-secondary transition-colors duration-300 group-hover:border-white/30 group-hover:bg-white/15 group-hover:text-white">
       {children}
-    </Link>
+    </span>
   );
 }

@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { FiCheck, FiMinus, FiPlus } from "react-icons/fi";
+import HtmlContent from "@/components/HtmlContent";
 import ScrollAnimations from "@/components/ScrollAnimations";
 import ServiceIcon from "@/components/ServiceIcon";
 import ServiceIncludesVisual from "@/components/ServiceIncludesVisual";
@@ -83,9 +84,10 @@ export default function ServiceDetail({ service }) {
             <h2 className="mt-3 text-3xl font-medium tracking-tight text-secondary sm:text-4xl">
               Built to Perform. Designed to Scale.
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-text-secondary sm:text-lg">
-              {service.intro}
-            </p>
+              <HtmlContent
+              className="mt-4 text-base leading-relaxed text-text-secondary sm:text-lg"
+              html={service.intro}
+            />
           </div>
           <div data-reveal="right">
             <FramedImage

@@ -1,0 +1,13 @@
+# Paste these into Netlify → Site configuration → Environment variables
+# (Production + Preview). Values come from .env.example / your secrets.
+#
+# Atlas Network Access: allow 0.0.0.0/0 for the live demo.
+
+MONGODB_URI=
+JWT_SECRET=
+ADMIN_EMAIL=
+ADMIN_PASSWORD=
+NEXT_PUBLIC_SITE_NAME=Devlix
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=

@@ -3,96 +3,54 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { HOME_SECTIONS } from "@/lib/seed-data";
 
-const TABS = ["All", "Web Design", "Development", "WordPress", "SEO"];
-
-const PROJECTS = [
-  {
-    title: "Atrium Capital",
-    meta: "Brand identity · Web",
-    tab: "Web Design",
-    year: "2025",
-    image: "/images/work-1.webp",
-  },
-  {
-    title: "Nova Commerce",
-    meta: "E-Commerce · Development",
-    tab: "Development",
-    year: "2025",
-    image: "/images/work-2.webp",
-  },
-  {
-    title: "Pulse Analytics",
-    meta: "Dashboard · Web App",
-    tab: "Development",
-    year: "2024",
-    image: "/images/work-3.webp",
-  },
-  {
-    title: "Harbor WordPress",
-    meta: "WordPress · CMS",
-    tab: "WordPress",
-    year: "2024",
-    image: "/images/work-4.webp",
-  },
-  {
-    title: "Lift SEO Studio",
-    meta: "SEO · Growth",
-    tab: "SEO",
-    year: "2025",
-    image: "/images/work-5.webp",
-  },
-  {
-    title: "Orbit Brand Site",
-    meta: "Web Design · UI/UX",
-    tab: "Web Design",
-    year: "2024",
-    image: "/images/work-1.webp",
-  },
-];
-
-export default function Portfolio() {
+export default function Portfolio({ content, projects = [], categories = [] }) {
+  const data = { ...HOME_SECTIONS.portfolio, ...content };
+  const tabs = ["All", ...(categories.length ? categories : [])];
   const [active, setActive] = useState("All");
 
   const items = useMemo(() => {
-    if (active === "All") return PROJECTS;
-    return PROJECTS.filter((p) => p.tab === active);
-  }, [active]);
+    if (active === "All") return projects;
+    return projects.filter((p) => p.category === active || p.tab === active);
+  }, [active, projects]);
 
   return (
     <section id="portfolio" className="section-shell bg-bg-main">
       <div className="mx-auto max-w-7xl">
         <div className="mx-auto max-w-2xl text-center" data-reveal="up">
           <p className="text-xs font-medium tracking-[0.16em] text-primary uppercase">
-            Our Portfolio
+            {data.eyebrow}
           </p>
           <h2 className="mt-3 text-3xl font-medium tracking-tight text-secondary sm:text-4xl">
-            Work We&apos;re Proud Of
+            {data.title}
           </h2>
         </div>
 
-        <div
-          className="portfolio-tabs mt-2.5 flex flex-nowrap items-center gap-2.5 overflow-x-auto sm:mt-10 sm:flex-wrap sm:justify-center sm:gap-3 sm:overflow-visible"
-          data-reveal="fade"
-        >
-          {TABS.map((tab) => {
-            const isActive = active === tab;
-            return (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => setActive(tab)}
-                className={`portfolio-tab shrink-0 cursor-pointer rounded-full px-5 py-2 text-sm font-medium transition-all duration-300 ${
-                  isActive
-                    ? "bg-primary text-white"
-                    : "border border-border bg-bg-main text-secondary hover:border-primary hover:text-primary"
-                }`}
-              >
-                {tab}
-              </button>
-            );
-          })}
-        </div>
+        {tabs.length > 1 ? (
+          <div
+            className="portfolio-tabs mt-2.5 flex flex-nowrap items-center gap-2.5 overflow-x-auto sm:mt-10 sm:flex-wrap sm:justify-center sm:gap-3 sm:overflow-visible"
+            data-reveal="fade"
+          >
+            {tabs.map((tab) => {
+              const isActive = active === tab;
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setActive(tab)}
+                  className={`portfolio-tab shrink-0 cursor-pointer rounded-full px-5 py-2 text-sm font-medium transition-all duration-300 ${
+                    isActive
+                      ? "bg-primary text-white"
+                      : "border border-border bg-bg-main text-secondary hover:border-primary hover:text-primary"
+                  }`}
+                >
+                  {tab}
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
 
         <div
           key={active}
@@ -101,14 +59,14 @@ export default function Portfolio() {
         >
           {items.map((project, index) => (
             <Link
-              key={`${active}-${project.title}-${index}`}
-              href="#contact"
+              key={`${active}-${project.slug || project.title}-${index}`}
+              href={project.slug ? `/portfolio/${project.slug}` : "/portfolio"}
               className="portfolio-card group relative block h-[min(48vw,300px)] max-h-[300px] overflow-hidden rounded-2xl sm:h-auto sm:max-h-none sm:aspect-[5/6] sm:rounded-[1.75rem]"
               data-reveal="up"
               style={{ "--reveal-delay": `${index * 100}ms` }}
             >
               <Image
-                src={project.image}
+                src={project.image || "/images/work-1.webp"}
                 alt={project.title}
                 fill
                 className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
@@ -141,6 +99,15 @@ export default function Portfolio() {
             No projects in this category yet.
           </p>
         ) : null}
+
+        <div className="mt-10 flex justify-center sm:mt-12" data-reveal="up">
+          <Link
+            href="/portfolio"
+            className="btn-scale-fill btn-scale-fill--outline inline-flex items-center justify-center rounded-full px-7 py-3 text-sm font-medium"
+          >
+            View All Projects
+          </Link>
+        </div>
       </div>
     </section>
   );

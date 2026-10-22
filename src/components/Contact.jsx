@@ -33,16 +33,59 @@ const INITIAL = {
   message: "",
 };
 
-export default function Contact() {
+export default function Contact({ content }) {
+  const info = [
+    {
+      label: "Address",
+      value: content?.address || INFO[0].value,
+      Icon: FiMapPin,
+      tone: "bg-[#e8f8fb] text-primary",
+    },
+    {
+      label: "Email",
+      value: content?.email || INFO[1].value,
+      Icon: FiMail,
+      tone: "bg-[#e6f9f3] text-mint",
+    },
+    {
+      label: "Phone",
+      value: content?.phone || INFO[2].value,
+      Icon: FiPhone,
+      tone: "bg-[#eef2ff] text-blue",
+    },
+  ];
   const [form, setForm] = useState(INITIAL);
+  const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState("");
+  const [error, setError] = useState("");
 
   const onChange = (event) => {
     const { name, value } = event.target;
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const onSubmit = (event) => {
+  const onSubmit = async (event) => {
     event.preventDefault();
+    setLoading(true);
+    setStatus("");
+    setError("");
+    try {
+      const res = await fetch("/api/leads/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || json.success === false) {
+        throw new Error(json.message || "Failed to send message");
+      }
+      setStatus(json.message || "Message sent successfully");
+      setForm(INITIAL);
+    } catch (err) {
+      setError(err.message || "Something went wrong");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -120,7 +163,7 @@ export default function Contact() {
 
           <div className="mt-14 grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:gap-16 xl:gap-20">
             <ul className="space-y-9" data-reveal="left">
-              {INFO.map(({ label, value, Icon, tone }) => (
+              {info.map(({ label, value, Icon, tone }) => (
                 <li key={label} className="flex items-center gap-5">
                   <span
                     className={`flex h-[4.25rem] w-[4.25rem] shrink-0 items-center justify-center rounded-full ${tone}`}
@@ -176,10 +219,19 @@ export default function Contact() {
 
               <button
                 type="submit"
-                className="btn-scale-fill btn-scale-fill--primary mt-5 inline-flex items-center justify-center rounded-full px-8 py-3.5 text-sm font-medium"
+                disabled={loading}
+                className="btn-scale-fill btn-scale-fill--primary mt-5 inline-flex items-center justify-center rounded-full px-8 py-3.5 text-sm font-medium disabled:opacity-70"
               >
-                <span className="relative z-10">Submit Now</span>
+                <span className="relative z-10">
+                  {loading ? "Sending..." : "Submit Now"}
+                </span>
               </button>
+              {status ? (
+                <p className="mt-3 text-sm font-medium text-mint">{status}</p>
+              ) : null}
+              {error ? (
+                <p className="mt-3 text-sm font-medium text-red-500">{error}</p>
+              ) : null}
             </form>
           </div>
         </div>

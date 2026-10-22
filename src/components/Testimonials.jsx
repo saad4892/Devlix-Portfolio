@@ -41,9 +41,10 @@ const TESTIMONIALS = [
   },
 ];
 
-export default function Testimonials() {
+export default function Testimonials({ reviews }) {
+  const TESTIMONIALS_DATA = reviews?.length ? reviews : TESTIMONIALS;
   const [active, setActive] = useState(0);
-  const total = TESTIMONIALS.length;
+  const total = TESTIMONIALS_DATA.length;
 
   const goTo = useCallback(
     (index) => {
@@ -67,6 +68,8 @@ export default function Testimonials() {
     { index: active, position: "center" },
     { index: nextIndex, position: "right" },
   ];
+
+  const list = TESTIMONIALS_DATA;
 
   return (
     <section
@@ -93,7 +96,7 @@ export default function Testimonials() {
           data-reveal="up"
         >
           {slots.map(({ index, position }) => {
-            const item = TESTIMONIALS[index];
+            const item = list[index];
             const isCenter = position === "center";
 
             return (
@@ -146,7 +149,7 @@ export default function Testimonials() {
           className="relative z-10 mt-6 flex items-center justify-center gap-2.5"
           data-reveal="fade"
         >
-          {TESTIMONIALS.map((_, index) => (
+          {list.map((_, index) => (
             <button
               key={index}
               type="button"

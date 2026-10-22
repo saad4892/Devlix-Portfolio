@@ -1,8 +1,7 @@
 import Link from "next/link";
 import ServiceIcon from "@/components/ServiceIcon";
-import { SERVICES } from "@/data/services";
 
-export default function ServicesPageList() {
+export default function ServicesPageList({ services = [] }) {
   return (
     <section
       id="services-list"
@@ -27,36 +26,23 @@ export default function ServicesPageList() {
           className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6"
           data-reveal-stagger="up"
         >
-          {SERVICES.map((service) => (
+          {services.map((service) => (
             <Link
               key={service.slug}
               href={`/services/${service.slug}`}
-              className="service-page-card service-card card-scale-fill group rounded-2xl border border-primary/10 p-6 sm:p-7"
+              className="service-page-card group rounded-2xl p-6 sm:p-7"
             >
-              <div className="relative z-10 flex h-12 w-12 items-center justify-center rounded-xl bg-bg-cyan text-primary transition-colors group-hover:bg-white/20 group-hover:text-white">
+              <div className="service-page-card__icon relative z-10 flex h-12 w-12 items-center justify-center rounded-xl">
                 <ServiceIcon type={service.icon} />
               </div>
 
-              <h3 className="relative z-10 mt-5 text-[17px] font-medium tracking-tight text-secondary transition-colors group-hover:text-white">
+              <h3 className="relative z-10 mt-5 text-[17px] font-medium tracking-tight">
                 {service.title}
               </h3>
 
-              <p className="relative z-10 mt-2.5 flex-1 text-sm leading-relaxed text-text-secondary transition-colors group-hover:text-white/85">
+              <p className="relative z-10 mt-2.5 text-sm leading-relaxed">
                 {service.description}
               </p>
-
-              <span className="relative z-10 mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors group-hover:text-white">
-                Get started
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path
-                    d="M5 12h14M13 6l6 6-6 6"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </span>
             </Link>
           ))}
         </div>

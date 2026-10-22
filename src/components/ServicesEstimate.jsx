@@ -39,6 +39,8 @@ export default function ServicesEstimate() {
   const [email, setEmail] = useState("");
   const [details, setDetails] = useState("");
   const [sent, setSent] = useState(false);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const budgetLabel = useMemo(
     () => BUDGETS.find((b) => b.value === budget)?.label ?? BUDGETS[2].label,
@@ -51,9 +53,38 @@ export default function ServicesEstimate() {
     );
   };
 
-  const onSubmit = (event) => {
+  const onSubmit = async (event) => {
     event.preventDefault();
-    setSent(true);
+    setError("");
+    setLoading(true);
+    try {
+      const serviceLabels = SERVICE_OPTIONS.filter((s) =>
+        selected.includes(s.id)
+      ).map((s) => s.label);
+      const res = await fetch("/api/leads/estimate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          email,
+          details,
+          budget: budgetLabel,
+          services: serviceLabels,
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || json.success === false) {
+        throw new Error(json.message || "Failed to submit");
+      }
+      setSent(true);
+      setName("");
+      setEmail("");
+      setDetails("");
+    } catch (err) {
+      setError(err.message || "Something went wrong");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -202,14 +233,20 @@ export default function ServicesEstimate() {
 
               <button
                 type="submit"
-                className="btn-scale-fill btn-scale-fill--primary mt-auto flex w-full items-center justify-center rounded-full px-6 py-3.5 text-sm font-medium tracking-wide uppercase lg:mt-6"
+                disabled={loading}
+                className="btn-scale-fill btn-scale-fill--primary mt-auto flex w-full items-center justify-center rounded-full px-6 py-3.5 text-sm font-medium tracking-wide uppercase disabled:opacity-70 lg:mt-6"
               >
-                Get Free Proposal
+                {loading ? "Sending..." : "Get Free Proposal"}
               </button>
 
               {sent ? (
                 <p className="mt-4 text-center text-sm text-primary" role="status">
                   Thanks! We&apos;ll review your details and reply within 24 hours.
+                </p>
+              ) : null}
+              {error ? (
+                <p className="mt-4 text-center text-sm text-red-500" role="alert">
+                  {error}
                 </p>
               ) : null}
             </div>

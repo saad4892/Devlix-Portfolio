@@ -1,14 +1,19 @@
 import { notFound } from "next/navigation";
 import ServiceDetail from "@/components/ServiceDetail";
-import { getAllServiceSlugs, getServiceBySlug } from "@/data/services";
+import { getPublishedServices, getServiceBySlug } from "@/lib/content";
 
-export function generateStaticParams() {
-  return getAllServiceSlugs().map((slug) => ({ slug }));
+export async function generateStaticParams() {
+  try {
+    const services = await getPublishedServices();
+    return services.map((service) => ({ slug: service.slug }));
+  } catch {
+    return [];
+  }
 }
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const service = getServiceBySlug(slug);
+  const service = await getServiceBySlug(slug);
   if (!service) {
     return { title: "Service | Devlix" };
   }
@@ -20,7 +25,7 @@ export async function generateMetadata({ params }) {
 
 export default async function ServiceDetailPage({ params }) {
   const { slug } = await params;
-  const service = getServiceBySlug(slug);
+  const service = await getServiceBySlug(slug);
   if (!service) notFound();
   return <ServiceDetail service={service} />;
 }

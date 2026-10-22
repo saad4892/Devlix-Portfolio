@@ -4,11 +4,41 @@ import { useState } from "react";
 import { FiArrowRight } from "react-icons/fi";
 import NewsletterVisual from "@/components/NewsletterVisual";
 
-export default function Newsletter() {
+export default function Newsletter({ content }) {
   const [value, setValue] = useState("");
+  const [status, setStatus] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const eyebrow = content?.eyebrow || "Newsletter";
+  const title = content?.title || "Get insights into project pricing";
+  const description =
+    content?.description ||
+    "Tell us what you need built — we'll share a clear estimate range and next steps.";
+  const placeholder = content?.placeholder || "Enter your email";
+  const buttonLabel = content?.buttonLabel || "Subscribe";
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
+    setError("");
+    setStatus("");
+    setLoading(true);
+    try {
+      const res = await fetch("/api/leads/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: value }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || json.success === false) {
+        throw new Error(json.message || "Subscribe failed");
+      }
+      setStatus(json.message || "Subscribed successfully");
+      setValue("");
+    } catch (err) {
+      setError(err.message || "Something went wrong");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -33,22 +63,21 @@ export default function Newsletter() {
               data-reveal="up"
               style={{ "--reveal-delay": "0ms" }}
             >
-              Newsletter
+              {eyebrow}
             </p>
             <h2
               className="mt-3 max-w-md text-3xl font-medium tracking-tight text-white sm:text-4xl lg:text-[2.45rem] lg:leading-tight"
               data-reveal="up"
               style={{ "--reveal-delay": "100ms" }}
             >
-              Get insights into project pricing
+              {title}
             </h2>
             <p
               className="mt-4 max-w-md text-sm leading-relaxed text-white/70 sm:text-base"
               data-reveal="up"
               style={{ "--reveal-delay": "200ms" }}
             >
-              Tell us what you need built — we&apos;ll share a clear estimate range
-              and how Devlix can help you ship faster.
+              {description}
             </p>
 
             <form
@@ -57,27 +86,36 @@ export default function Newsletter() {
               data-reveal="up"
               style={{ "--reveal-delay": "320ms" }}
             >
-              <label htmlFor="newsletter-need" className="sr-only">
-                Describe what you need
+              <label htmlFor="newsletter-email" className="sr-only">
+                Email address
               </label>
               <input
-                id="newsletter-need"
-                type="text"
+                id="newsletter-email"
+                type="email"
+                required
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
-                placeholder="To start, describe what you need done."
+                placeholder={placeholder}
                 className="w-full rounded-full border border-white/15 bg-white px-5 py-3.5 text-sm text-secondary outline-none placeholder:text-text-secondary/70 sm:border-0 sm:bg-transparent sm:py-2.5"
               />
               <button
                 type="submit"
-                className="btn-scale-fill btn-scale-fill--primary inline-flex shrink-0 items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-medium sm:py-2.5"
+                disabled={loading}
+                className="btn-scale-fill btn-scale-fill--primary inline-flex shrink-0 items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-medium sm:py-2.5 disabled:opacity-70"
               >
                 <span className="relative z-10 inline-flex items-center gap-2">
-                  Next
+                  {loading ? "Sending..." : buttonLabel}
                   <FiArrowRight size={16} aria-hidden="true" />
                 </span>
               </button>
             </form>
+
+            {status ? (
+              <p className="mt-3 text-sm text-mint">{status}</p>
+            ) : null}
+            {error ? (
+              <p className="mt-3 text-sm text-red-300">{error}</p>
+            ) : null}
           </div>
         </div>
 

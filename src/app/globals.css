@@ -626,15 +626,77 @@ button,
 }
 
 .service-page-card {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
   height: 100%;
-  background:
-    radial-gradient(ellipse 90% 80% at 100% 100%, rgba(54, 178, 204, 0.2) 0%, transparent 55%),
-    #ffffff !important;
-  box-shadow: 0 8px 28px rgba(39, 55, 62, 0.04);
+  overflow: hidden;
+  isolation: isolate;
+  text-decoration: none;
+  border: none;
+  background: #27373e;
+  color: #fff;
+  box-shadow: 0 12px 32px rgba(39, 55, 62, 0.28);
 }
 
-.service-page-card:hover {
-  border-color: transparent;
+/* Hover fill — same scale effect, teal background */
+.service-page-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: #36b2cc;
+  transform: scale(0);
+  transform-origin: right bottom;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.service-page-card:hover::before,
+.service-page-card:focus-visible::before {
+  transform: scale(1);
+}
+
+.service-page-card:hover,
+.service-page-card:focus-visible {
+  box-shadow: 0 16px 40px rgba(54, 178, 204, 0.28);
+}
+
+.service-page-card h3 {
+  color: #fff;
+}
+
+.service-page-card p {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.service-page-card__icon {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+.service-page-card:hover .service-page-card__icon,
+.service-page-card:focus-visible .service-page-card__icon {
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .service-page-card::before {
+    transition: none;
+  }
+
+  .service-page-card:hover::before,
+  .service-page-card:focus-visible::before {
+    transform: none;
+  }
+
+  .service-page-card:hover,
+  .service-page-card:focus-visible {
+    background: #36b2cc;
+  }
 }
 
 .services-excellence-preview {
@@ -1449,4 +1511,88 @@ button,
   .testimonials-card-content {
     animation: none;
   }
+}
+/* CMS rich text from admin CKEditor */
+.cms-html > :first-child { margin-top: 0; }
+.cms-html > :last-child { margin-bottom: 0; }
+.cms-html p { margin: 0.75em 0; }
+.cms-html ul,
+.cms-html ol {
+  margin: 0.85em 0;
+  padding-left: 1.35rem;
+}
+.cms-html ul { list-style: disc; }
+.cms-html ol { list-style: decimal; }
+.cms-html li { margin: 0.35em 0; }
+.cms-html li > ul,
+.cms-html li > ol { margin: 0.35em 0; }
+.cms-html a { color: var(--primary); text-decoration: underline; }
+.cms-html strong,
+.cms-html b { font-weight: 600; color: var(--secondary); }
+.cms-html h2,
+.cms-html h3,
+.cms-html h4 {
+  margin: 1.25em 0 0.5em;
+  font-weight: 500;
+  color: var(--secondary);
+}
+.cms-html h2 { font-size: 1.5rem; letter-spacing: -0.02em; }
+.cms-html h3 { font-size: 1.2rem; }
+.cms-html h4 { font-size: 1.05rem; }
+.cms-html blockquote {
+  margin: 1.25em 0;
+  padding: 0.85rem 1.1rem;
+  border-left: 3px solid var(--primary);
+  background: var(--bg-light);
+  border-radius: 0 0.75rem 0.75rem 0;
+  color: var(--text-secondary);
+  font-size: 1.05em;
+  line-height: 1.55;
+}
+.cms-html blockquote p { margin: 0.35em 0; }
+.cms-html blockquote p:first-child { margin-top: 0; }
+.cms-html blockquote p:last-child { margin-bottom: 0; }
+.cms-html img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+  margin: 0.85em 0;
+}
+.cms-html figure {
+  margin: 1.35em 0;
+}
+.cms-html figure img { margin: 0; }
+.cms-html figcaption {
+  margin-top: 0.5em;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  text-align: center;
+}
+.cms-html table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.25em 0;
+  font-size: 0.95em;
+}
+.cms-html th,
+.cms-html td {
+  border: 1px solid var(--border);
+  padding: 0.65rem 0.85rem;
+  text-align: left;
+  vertical-align: top;
+}
+.cms-html th {
+  background: var(--bg-light);
+  font-weight: 500;
+  color: var(--secondary);
+}
+.cms-html hr {
+  margin: 1.75em 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+.cms-html-wrap {
+  overflow-x: auto;
 }

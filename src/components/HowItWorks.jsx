@@ -23,16 +23,17 @@ const STEPS = [
   },
 ];
 
-export default function HowItWorks() {
+export default function HowItWorks({ content }) {
+  const steps = content?.steps?.length ? content.steps : STEPS;
   return (
     <section id="process" className="section-shell bg-bg-main">
       <div className="mx-auto max-w-7xl">
         <div className="mx-auto max-w-3xl text-center" data-reveal="up">
           <p className="text-xs font-medium tracking-[0.16em] text-primary uppercase">
-            How It Works
+            {content?.eyebrow || "How It Works"}
           </p>
           <h2 className="mt-3 text-3xl font-medium tracking-tight text-secondary sm:text-4xl lg:text-[2.5rem] lg:leading-tight">
-            A Clear Look At How We Guide You To Success
+            {content?.title || "A Clear Look At How We Guide You To Success"}
           </h2>
         </div>
 
@@ -53,7 +54,7 @@ export default function HowItWorks() {
             className="grid gap-10 md:grid-cols-4 md:gap-6"
             data-reveal-stagger="up"
           >
-            {STEPS.map((step, index) => {
+            {steps.map((step, index) => {
               const isLeft = index % 2 === 0;
 
               return (

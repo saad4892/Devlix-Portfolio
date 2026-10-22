@@ -9,27 +9,33 @@ const NAV_LINKS = [
   { label: "Home", href: "/#home" },
   { label: "About", href: "/#about" },
   { label: "Services", href: "/services" },
-  { label: "Portfolio", href: "/#portfolio" },
+  { label: "Portfolio", href: "/portfolio" },
+  { label: "Team", href: "/team" },
   { label: "Packages", href: "/#packages" },
-  { label: "Blogs", href: "/#blogs" },
+  { label: "Blogs", href: "/blogs" },
   { label: "Contact", href: "/#contact" },
 ];
 
 const UTILITY_LINKS = [
-  { label: "Team", href: "/#team" },
   { label: "FAQ", href: "/#faq" },
   { label: "Newsletter", href: "/#newsletter" },
 ];
 
-export default function Header() {
+export default function Header({ settings }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [navHidden, setNavHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const lastY = useRef(0);
   const onServices = pathname === "/services";
+  const email = settings?.email || "hello@devlix.com";
+  const hours = settings?.hours || "Mon – Fri: 9:00 AM – 6:00 PM";
+  const logoUrl = settings?.logoUrl || "/images/devlix-logo.png";
+  const navLinks = settings?.navLinks?.length ? settings.navLinks : NAV_LINKS;
+  const isAdmin = pathname?.startsWith("/admin");
 
   useEffect(() => {
+    if (isAdmin) return undefined;
     lastY.current = window.scrollY;
 
     const onScroll = () => {
@@ -53,16 +59,21 @@ export default function Header() {
 
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [open]);
+  }, [open, isAdmin]);
 
   useEffect(() => {
+    if (isAdmin) return undefined;
     document.body.style.overflow = open ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [open]);
+  }, [open, isAdmin]);
 
   const closeMenu = () => setOpen(false);
+
+  if (isAdmin) {
+    return null;
+  }
 
   return (
     <>
@@ -71,15 +82,15 @@ export default function Header() {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs sm:px-6 lg:px-8 sm:text-[13px]">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-white/90">
             <a
-              href="mailto:hello@devlix.com"
+              href={`mailto:${email}`}
               className="link-underline link-underline--primary inline-flex items-center gap-2 leading-none transition-colors hover:text-primary"
             >
               <MailIcon />
-              <span>hello@devlix.com</span>
+              <span>{email}</span>
             </a>
             <span className="inline-flex items-center gap-2 leading-none">
               <ClockIcon />
-              <span>Mon – Fri: 9:00 AM – 6:00 PM</span>
+              <span>{hours}</span>
             </span>
           </div>
 
@@ -106,7 +117,7 @@ export default function Header() {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
           <Link href="/" className="shrink-0" aria-label="Devlix home">
             <Image
-              src="/images/devlix-logo.png"
+              src={logoUrl}
               alt="Devlix Solution"
               width={150}
               height={42}
@@ -116,7 +127,7 @@ export default function Header() {
           </Link>
 
           <nav className="hidden items-center gap-5 xl:gap-7 lg:flex" aria-label="Primary">
-            {NAV_LINKS.map((link) => (
+            {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
@@ -181,7 +192,7 @@ export default function Header() {
           <div className="flex items-center justify-between border-b border-border px-5 py-4">
             <Link href="/" onClick={closeMenu} aria-label="Devlix home">
               <Image
-                src="/images/devlix-logo.png"
+                src={logoUrl}
                 alt="Devlix Solution"
                 width={140}
                 height={40}
@@ -207,7 +218,7 @@ export default function Header() {
           </div>
 
           <nav className="flex flex-1 flex-col gap-1 overflow-y-auto px-5 py-6" aria-label="Mobile">
-            {NAV_LINKS.map((link) => {
+            {navLinks.map((link) => {
               const active =
                 (onServices && link.href === "/services") ||
                 (!onServices && link.href === "/#home");

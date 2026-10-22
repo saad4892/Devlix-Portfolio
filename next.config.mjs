@@ -9,6 +9,16 @@ const nextConfig = {
       {
         pathname: "/images/**",
       },
+      {
+        pathname: "/uploads/**",
+      },
+    ],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+        pathname: "/**",
+      },
     ],
   },
   turbopack: {

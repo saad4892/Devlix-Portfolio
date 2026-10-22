@@ -2,14 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 
-const STATS = [
+const DEFAULT_STATS = [
   { value: 50, suffix: "+", label: "Companies Served" },
   { value: 120, suffix: "+", label: "Projects Delivered" },
   { value: 80, suffix: "+", label: "Happy Clients" },
   { value: 8, suffix: "+", label: "Years Experience" },
 ];
 
-export default function Stats() {
+export default function Stats({ content }) {
+  const STATS = content?.items?.length ? content.items : DEFAULT_STATS;
   const sectionRef = useRef(null);
   const [inView, setInView] = useState(false);
 

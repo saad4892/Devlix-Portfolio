@@ -1,45 +1,68 @@
 import Link from "next/link";
 
-const BENEFITS = [
+const FALLBACK = [
   {
     title: "Web Design",
     description:
       "Modern, responsive websites that represent your brand beautifully across every device.",
     icon: "design",
+    slug: "ui-ux-design",
   },
   {
     title: "Web Development",
     description:
       "High-performance websites and web applications built with the latest technologies.",
-    icon: "dev",
+    icon: "frontend",
     featured: true,
+    slug: "frontend-development",
   },
   {
     title: "SEO & Marketing",
     description:
       "Data-driven SEO and marketing strategies that boost traffic, leads, and conversions.",
     icon: "seo",
+    slug: "seo-optimization",
   },
 ];
 
-export default function BenefitCards() {
+function mapIcon(icon) {
+  if (icon === "design" || icon === "frontend") return icon === "design" ? "design" : "dev";
+  if (icon === "dev" || icon === "webapp" || icon === "software") return "dev";
+  if (icon === "seo") return "seo";
+  return "seo";
+}
+
+export default function BenefitCards({ content, featuredServices = [] }) {
+  const items = featuredServices.length
+    ? featuredServices.map((service) => ({
+        title: service.title,
+        description: service.description,
+        icon: mapIcon(service.icon),
+        featured: Boolean(service.homeHighlight),
+        href: `/services/${service.slug}`,
+      }))
+    : FALLBACK.map((item) => ({
+        ...item,
+        href: item.slug ? `/services/${item.slug}` : "#services",
+      }));
+
   return (
     <section className="section-shell bg-bg-main" aria-label="Key benefits">
       <div className="mx-auto max-w-7xl">
         <div className="mx-auto max-w-2xl text-center" data-reveal="up">
           <p className="text-xs font-medium tracking-[0.14em] text-primary uppercase">
-            What We Offer
+            {content?.eyebrow || "What We Offer"}
           </p>
           <h2 className="mt-3 text-3xl font-medium tracking-tight text-secondary sm:text-4xl">
-            Services that grow your business
+            {content?.title || "Services that grow your business"}
           </h2>
         </div>
 
         <div className="mt-12 grid gap-6 md:grid-cols-3" data-reveal-stagger="up">
-          {BENEFITS.map((item) => (
+          {items.map((item) => (
             <Link
               key={item.title}
-              href="#services"
+              href={item.href || "#services"}
               className={`benefit-card card-scale-fill group rounded-3xl border p-7 sm:p-8 ${
                 item.featured
                   ? "card-scale-fill--featured border-transparent"

@@ -3,45 +3,11 @@
 import Link from "next/link";
 import { useState } from "react";
 import { FiCheck } from "react-icons/fi";
+import { PACKAGES_INTRO, PACKAGE_SEED } from "@/lib/seed-data";
 
-const PLANS = [
-  {
-    name: "Starter",
-    description: "Perfect for small projects",
-    monthly: 99,
-    weekly: 29,
-    features: ["1 Website", "Responsive Design", "Basic SEO", "Contact Form"],
-    featured: false,
-  },
-  {
-    name: "Professional",
-    description: "Ideal for growing businesses",
-    monthly: 199,
-    weekly: 59,
-    features: [
-      "5 Pages Website",
-      "Advanced SEO",
-      "Speed Optimization",
-      "Priority Support",
-    ],
-    featured: true,
-  },
-  {
-    name: "Business",
-    description: "Advanced solution for teams",
-    monthly: 399,
-    weekly: 119,
-    features: [
-      "Unlimited Pages",
-      "E-commerce Ready",
-      "Analytics Integration",
-      "Dedicated Support",
-    ],
-    featured: false,
-  },
-];
-
-export default function Packages() {
+export default function Packages({ content, plans }) {
+  const intro = { ...PACKAGES_INTRO, ...content };
+  const PLANS = plans?.length ? plans : PACKAGE_SEED;
   const [billing, setBilling] = useState("monthly");
   const periodLabel = billing === "monthly" ? "Month" : "Week";
 
@@ -53,17 +19,14 @@ export default function Packages() {
       <div className="mx-auto max-w-7xl">
         <div className="mx-auto max-w-2xl text-center" data-reveal="up">
           <p className="text-xs font-medium tracking-[0.16em] text-primary uppercase">
-            Pricing Plans
+            {intro.eyebrow}
           </p>
           <h2 className="mt-3 text-3xl font-medium tracking-tight text-secondary sm:text-4xl">
-            Flexible Plans for Every Business
+            {intro.title}
           </h2>
         </div>
 
-        <div
-          className="mt-8 flex justify-center"
-          data-reveal="fade"
-        >
+        <div className="mt-8 flex justify-center" data-reveal="fade">
           <div
             className="inline-flex rounded-full border border-border bg-bg-main p-1 shadow-sm"
             role="group"
@@ -103,7 +66,7 @@ export default function Packages() {
 
             return (
               <article
-                key={plan.name}
+                key={plan._id || plan.name}
                 data-reveal="up"
                 style={{ "--reveal-delay": `${index * 110}ms` }}
                 className={`package-card group relative flex flex-col rounded-[1.75rem] border p-7 sm:p-8 ${
@@ -152,7 +115,7 @@ export default function Packages() {
                 </p>
 
                 <ul className="mt-8 flex flex-1 flex-col gap-3.5">
-                  {plan.features.map((feature) => (
+                  {(plan.features || []).map((feature) => (
                     <li key={feature} className="flex items-center gap-3 text-sm">
                       <span
                         className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
@@ -163,11 +126,7 @@ export default function Packages() {
                       >
                         <FiCheck size={14} strokeWidth={2.5} aria-hidden="true" />
                       </span>
-                      <span
-                        className={
-                          plan.featured ? "text-white/95" : "text-secondary"
-                        }
-                      >
+                      <span className={plan.featured ? "text-white/95" : "text-secondary"}>
                         {feature}
                       </span>
                     </li>
@@ -175,10 +134,10 @@ export default function Packages() {
                 </ul>
 
                 <Link
-                  href="#contact"
+                  href={plan.ctaHref || "#contact"}
                   className="btn-scale-fill btn-scale-fill--primary mt-9 inline-flex items-center justify-center rounded-full px-6 py-3.5 text-sm font-medium"
                 >
-                  <span className="relative z-10">Get Started</span>
+                  <span className="relative z-10">{plan.ctaLabel || "Get Started"}</span>
                 </Link>
               </article>
             );

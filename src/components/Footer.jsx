@@ -1,25 +1,51 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { FaLinkedinIn, FaXTwitter } from "react-icons/fa6";
 import { FiGithub, FiMail, FiMapPin, FiPhone } from "react-icons/fi";
 
 const QUICK_LINKS = [
   { label: "About", href: "/#about" },
   { label: "Services", href: "/services" },
-  { label: "Portfolio", href: "/#portfolio" },
+  { label: "Portfolio", href: "/portfolio" },
+  { label: "Team", href: "/team" },
   { label: "Packages", href: "/#packages" },
-  { label: "Blogs", href: "/#blogs" },
+  { label: "Blogs", href: "/blogs" },
   { label: "Contact", href: "/#contact" },
 ];
 
-const SOCIALS = [
-  { href: "#", label: "LinkedIn", Icon: FaLinkedinIn },
-  { href: "#", label: "X", Icon: FaXTwitter },
-  { href: "#", label: "GitHub", Icon: FiGithub },
+const SOCIAL_ICONS = [
+  { key: "linkedin", label: "LinkedIn", Icon: FaLinkedinIn },
+  { key: "twitter", label: "X", Icon: FaXTwitter },
+  { key: "github", label: "GitHub", Icon: FiGithub },
 ];
 
-export default function Footer() {
+export default function Footer({ settings }) {
+  const pathname = usePathname();
   const year = new Date().getFullYear();
+
+  if (pathname?.startsWith("/admin")) {
+    return null;
+  }
+
+  const email = settings?.email || "hello@devlix.com";
+  const phone = settings?.phone || "+92 300 0000000";
+  const address = settings?.address || "Lahore, Pakistan";
+  const footerText =
+    settings?.footerText ||
+    "Software, websites, and growth solutions that help modern businesses ship faster and scale with confidence.";
+  const copyrightText =
+    settings?.copyrightText || "Built with care for modern brands.";
+  const logoUrl =
+    settings?.footerLogoUrl || "/images/devlix-logo-white.png";
+  const socials = settings?.socials || {};
+  const quickLinks = settings?.footerLinks?.length
+    ? settings.footerLinks
+    : settings?.navLinks?.length
+      ? settings.navLinks.filter((l) => l.href !== "/#home")
+      : QUICK_LINKS;
 
   return (
     <footer className="bg-secondary text-white">
@@ -28,22 +54,21 @@ export default function Footer() {
           <div>
             <Link href="/" className="inline-flex items-center gap-2">
               <Image
-                src="/images/devlix-logo.png"
+                src={logoUrl}
                 alt="Devlix"
                 width={120}
                 height={36}
-                className="h-8 w-auto brightness-0 invert"
+                className="h-8 w-auto"
               />
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/70">
-              Software, websites, and growth solutions that help modern
-              businesses ship faster and scale with confidence.
+              {footerText}
             </p>
             <div className="mt-5 flex items-center gap-2.5">
-              {SOCIALS.map(({ href, label, Icon }) => (
+              {SOCIAL_ICONS.map(({ key, label, Icon }) => (
                 <Link
                   key={label}
-                  href={href}
+                  href={socials[key] || "#"}
                   aria-label={label}
                   className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-white/80 transition-colors hover:border-primary hover:bg-primary hover:text-white"
                 >
@@ -58,7 +83,7 @@ export default function Footer() {
               Quick Links
             </p>
             <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5">
-              {QUICK_LINKS.map((link) => (
+              {quickLinks.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
@@ -78,24 +103,24 @@ export default function Footer() {
             <ul className="mt-4 space-y-3 text-sm text-white/75">
               <li className="flex items-start gap-2.5">
                 <FiMapPin size={16} className="mt-0.5 shrink-0 text-primary" />
-                Lahore, Pakistan
+                {address}
               </li>
               <li>
                 <a
-                  href="mailto:hello@devlix.com"
+                  href={`mailto:${email}`}
                   className="link-underline link-underline--primary inline-flex items-center gap-2.5 transition-colors hover:text-primary"
                 >
                   <FiMail size={16} className="shrink-0 text-primary" />
-                  hello@devlix.com
+                  {email}
                 </a>
               </li>
               <li>
                 <a
-                  href="tel:+923000000000"
+                  href={`tel:${phone.replace(/\s/g, "")}`}
                   className="link-underline link-underline--primary inline-flex items-center gap-2.5 transition-colors hover:text-primary"
                 >
                   <FiPhone size={16} className="shrink-0 text-primary" />
-                  +92 300 0000000
+                  {phone}
                 </a>
               </li>
             </ul>
@@ -106,7 +131,7 @@ export default function Footer() {
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-4 text-center text-xs text-white/55 sm:flex-row sm:px-6 sm:text-left lg:px-8">
           <p>© {year} Devlix. All rights reserved.</p>
-          <p>Built with care for modern brands.</p>
+          <p>{copyrightText}</p>
         </div>
       </div>
     </footer>

@@ -25,8 +25,10 @@ const FAQS = [
 
 const CTA_POINTS = ["Web Design", "Development", "Digital Marketing"];
 
-export default function FAQ() {
+export default function FAQ({ content }) {
   const [open, setOpen] = useState(0);
+  const faqs = content?.items?.length ? content.items : FAQS;
+  const ctaPoints = content?.ctaPoints?.length ? content.ctaPoints : CTA_POINTS;
 
   return (
     <section
@@ -36,11 +38,11 @@ export default function FAQ() {
       <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 lg:items-start">
         <div data-reveal="left">
           <h2 className="text-3xl font-medium tracking-tight text-secondary sm:text-4xl">
-            Frequently Asked Questions
+            {content?.title || "Frequently Asked Questions"}
           </h2>
 
           <div className="mt-8 space-y-3" data-reveal-stagger="up">
-            {FAQS.map((item, index) => {
+            {faqs.map((item, index) => {
               const isOpen = open === index;
               return (
                 <div
@@ -95,7 +97,7 @@ export default function FAQ() {
           </p>
 
           <ul className="mt-8 space-y-3.5">
-            {CTA_POINTS.map((point) => (
+            {ctaPoints.map((point) => (
               <li key={point} className="flex items-center gap-3 text-sm text-white/90">
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/25 text-primary">
                   <FiCheck size={14} strokeWidth={2.5} aria-hidden="true" />

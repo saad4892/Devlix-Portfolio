@@ -6,9 +6,19 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "seed": "node scripts/seed.mjs",
+    "upload:images": "node scripts/upload-images-cloudinary.mjs",
+    "check:deploy-env": "node scripts/check-deploy-env.mjs",
+    "smoke": "node scripts/smoke-demo.mjs"
   },
   "dependencies": {
+    "@ckeditor/ckeditor5-react": "^12.0.0",
+    "bcryptjs": "^3.0.3",
+    "ckeditor5": "^49.0.0",
+    "cloudinary": "^2.11.0",
+    "jose": "^6.2.13",
+    "mongoose": "^9.11.2",
     "next": "16.4.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -16,7 +26,9 @@
     "three": "^0.186.1"
   },
   "devDependencies": {
+    "@netlify/plugin-nextjs": "^5.16.4",
     "@tailwindcss/turbopack": "^4",
+    "@types/bcryptjs": "^2.4.6",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.0",

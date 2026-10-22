@@ -1,0 +1,15 @@
+export const HOME_SECTIONS = [
+  { key: "hero", label: "Hero" },
+  { key: "benefits", label: "Benefits" },
+  { key: "stats", label: "Stats" },
+  { key: "about", label: "About" },
+  { key: "howItWorks", label: "How It Works" },
+  { key: "servicesIntro", label: "Services Intro" },
+  { key: "portfolio", label: "Portfolio" },
+  { key: "stacks", label: "Stacks" },
+  { key: "team", label: "Team" },
+  { key: "faq", label: "FAQ" },
+  { key: "newsletter", label: "Newsletter" },
+  { key: "trust", label: "Trust Points" },
+  { key: "contact", label: "Contact" },
+];
