@@ -14,10 +14,10 @@ export const env = {
     return required("JWT_SECRET");
   },
   get adminEmail() {
-    return process.env.ADMIN_EMAIL || "admin@devlix.com";
+    return required("ADMIN_EMAIL");
   },
   get adminPassword() {
-    return process.env.ADMIN_PASSWORD || "Admin@12345";
+    return required("ADMIN_PASSWORD");
   },
   get siteName() {
     return process.env.NEXT_PUBLIC_SITE_NAME || "Devlix";

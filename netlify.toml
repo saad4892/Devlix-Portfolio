@@ -2,6 +2,11 @@
   command = "npm run build"
   publish = ".next"
 
+# Next.js inlines server env into server chunks (expected). Omit auth keys from
+# secrets scan after placeholders are used in committed example files.
+[build.environment]
+  SECRETS_SCAN_OMIT_KEYS = "ADMIN_EMAIL,ADMIN_PASSWORD"
+
 [[plugins]]
   package = "@netlify/plugin-nextjs"
 

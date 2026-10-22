@@ -303,8 +303,12 @@ async function main() {
   await mongoose.connect(uri);
   console.log("Connected to MongoDB");
 
-  const email = (process.env.ADMIN_EMAIL || "admin@devlix.com").toLowerCase();
-  const password = process.env.ADMIN_PASSWORD || "Admin@12345";
+  const email = (process.env.ADMIN_EMAIL || "").toLowerCase();
+  const password = process.env.ADMIN_PASSWORD || "";
+  if (!email || !password) {
+    console.error("ADMIN_EMAIL and ADMIN_PASSWORD are required to seed admin");
+    process.exit(1);
+  }
   const passwordHash = await bcrypt.hash(password, 12);
 
   await AdminUser.findOneAndUpdate(
