@@ -3,6 +3,7 @@ import { asyncHandler } from "@/lib/api/asyncHandler";
 import { NotFoundError } from "@/lib/api/errors";
 import { requireAdmin } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
+import { normalizePageSections } from "@/lib/pageSections";
 import { CmsPage } from "@/models/CmsPage";
 import { revalidatePublicSite } from "@/lib/revalidatePublic";
 
@@ -23,6 +24,9 @@ export const PUT = asyncHandler(async (request, { params }) => {
 
   if (body.slug) {
     body.slug = String(body.slug).trim().toLowerCase();
+  }
+  if (body.sections !== undefined) {
+    body.sections = normalizePageSections(body.sections);
   }
 
   const page = await CmsPage.findByIdAndUpdate(id, body, {

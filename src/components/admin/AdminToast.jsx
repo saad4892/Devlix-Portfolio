@@ -32,7 +32,7 @@ export function AdminToastProvider({ children }) {
 
   useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(() => setToast(null), 3200);
+    const timer = setTimeout(() => setToast(null), 3800);
     return () => clearTimeout(timer);
   }, [toast]);
 
@@ -46,7 +46,7 @@ export function AdminToastProvider({ children }) {
           role="status"
           aria-live="polite"
         >
-          <span className="admin-toast-icon">
+          <span className="admin-toast-icon" aria-hidden="true">
             {toast.type === "error" ? (
               <FiAlertCircle size={18} />
             ) : (

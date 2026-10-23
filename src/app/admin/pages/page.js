@@ -34,11 +34,19 @@ export default function AdminPagesPage() {
   return (
     <AdminShell
       title="CMS Pages"
-      subtitle="Simple pages like Privacy & Terms"
+      subtitle="Custom pages with selectable sections"
       actions={
-        <Link href="/admin/pages/new" className="admin-btn admin-btn-primary">
-          <FiPlus size={16} /> Add Page
-        </Link>
+        <div className="flex gap-2">
+          <Link
+            href="/admin/pages/sections"
+            className="admin-btn admin-btn-ghost"
+          >
+            Sections
+          </Link>
+          <Link href="/admin/pages/new" className="admin-btn admin-btn-primary">
+            <FiPlus size={16} /> Add Page
+          </Link>
+        </div>
       }
     >
       {error ? <p className="mb-3 text-sm text-[var(--admin-danger)]">{error}</p> : null}

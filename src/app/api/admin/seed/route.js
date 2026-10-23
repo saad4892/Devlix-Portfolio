@@ -16,10 +16,12 @@ import {
 } from "@/lib/seed-data";
 import { SERVICES } from "@/data/services";
 import { AdminUser } from "@/models/AdminUser";
+import { DEFAULT_PAGE_SECTION_SEED } from "@/lib/pageSections";
 import { Blog } from "@/models/Blog";
 import { CmsPage } from "@/models/CmsPage";
 import { HomeSection } from "@/models/HomeSection";
 import { PackagePlan } from "@/models/Package";
+import { PageSection } from "@/models/PageSection";
 import { Portfolio } from "@/models/Portfolio";
 import { PortfolioCategory } from "@/models/PortfolioCategory";
 import { Review } from "@/models/Review";
@@ -126,10 +128,17 @@ export const POST = asyncHandler(async () => {
   for (const page of CMS_PAGE_SEED) {
     await CmsPage.findOneAndUpdate(
       { slug: page.slug },
-      { ...page, published: true },
+      {
+        ...page,
+        published: true,
+        sections: page.sections || [{ type: "content", name: "Content" }],
+      },
       { upsert: true }
     );
   }
+
+  await PageSection.deleteMany({});
+  await PageSection.insertMany(DEFAULT_PAGE_SECTION_SEED);
 
   await PortfolioCategory.deleteMany({});
   await PortfolioCategory.insertMany(

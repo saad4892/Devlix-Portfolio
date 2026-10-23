@@ -1,6 +1,14 @@
 import { notFound } from "next/navigation";
 import CmsPageDetail from "@/components/CmsPageDetail";
-import { getCmsPageBySlug, getPublishedCmsPages } from "@/lib/content";
+import {
+  getCmsPageBySlug,
+  getHomeSection,
+  getHomePortfolios,
+  getPortfolioCategories,
+  getPublishedCmsPages,
+  getPublishedReviews,
+} from "@/lib/content";
+import { normalizePageSections } from "@/lib/pageSections";
 
 /** Paths owned by other app routes — never treat as CMS pages. */
 const RESERVED = new Set([
@@ -46,5 +54,39 @@ export default async function CmsSlugPage({ params }) {
   const page = await getCmsPageBySlug(slug);
   if (!page) notFound();
 
-  return <CmsPageDetail page={page} />;
+  const sections = normalizePageSections(page.sections);
+  const needs = {
+    portfolio: sections.some((s) => s.type === "portfolio"),
+    reviews: sections.some((s) => s.type === "reviews"),
+    newsletter: sections.some((s) => s.type === "newsletter"),
+    contact: sections.some((s) => s.type === "contact"),
+  };
+
+  const [
+    portfolioProjects,
+    portfolioCategories,
+    portfolioContent,
+    reviews,
+    newsletter,
+    contact,
+  ] = await Promise.all([
+    needs.portfolio ? getHomePortfolios() : Promise.resolve([]),
+    needs.portfolio ? getPortfolioCategories() : Promise.resolve([]),
+    needs.portfolio ? getHomeSection("portfolio") : Promise.resolve({}),
+    needs.reviews ? getPublishedReviews() : Promise.resolve([]),
+    needs.newsletter ? getHomeSection("newsletter") : Promise.resolve({}),
+    needs.contact ? getHomeSection("contact") : Promise.resolve({}),
+  ]);
+
+  return (
+    <CmsPageDetail
+      page={page}
+      portfolioProjects={portfolioProjects}
+      portfolioCategories={portfolioCategories}
+      portfolioContent={portfolioContent}
+      reviews={reviews}
+      newsletter={newsletter}
+      contact={contact}
+    />
+  );
 }

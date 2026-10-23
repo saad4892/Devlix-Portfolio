@@ -116,6 +116,12 @@ const NAV = [
     children: [
       { label: "All Pages", href: "/admin/pages", match: "pages-list" },
       { label: "Add Page", href: "/admin/pages/new", match: "pages-new" },
+      { label: "Sections", href: "/admin/pages/sections", match: "pages-sections" },
+      {
+        label: "Add Section",
+        href: "/admin/pages/sections/new",
+        match: "pages-sections-new",
+      },
     ],
   },
   { id: "settings", href: "/admin/settings", label: "Settings", icon: FiSettings },
@@ -201,10 +207,22 @@ function isChildActive(child, pathname, section) {
   if (child.match === "pages-list") {
     return (
       pathname === "/admin/pages" ||
-      (pathname.startsWith("/admin/pages/") && pathname !== "/admin/pages/new")
+      (pathname.startsWith("/admin/pages/") &&
+        pathname !== "/admin/pages/new" &&
+        !pathname.startsWith("/admin/pages/sections"))
     );
   }
   if (child.match === "pages-new") return pathname === "/admin/pages/new";
+  if (child.match === "pages-sections") {
+    return (
+      pathname === "/admin/pages/sections" ||
+      (pathname.startsWith("/admin/pages/sections/") &&
+        pathname !== "/admin/pages/sections/new")
+    );
+  }
+  if (child.match === "pages-sections-new") {
+    return pathname === "/admin/pages/sections/new";
+  }
   return pathname === child.href;
 }
 

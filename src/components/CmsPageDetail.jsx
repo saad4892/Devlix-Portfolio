@@ -1,12 +1,24 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
+import Contact from "@/components/Contact";
 import HtmlContent from "@/components/HtmlContent";
+import Newsletter from "@/components/Newsletter";
+import Portfolio from "@/components/Portfolio";
 import ScrollAnimations from "@/components/ScrollAnimations";
+import Testimonials from "@/components/Testimonials";
+import { normalizePageSections } from "@/lib/pageSections";
 
-export default function CmsPageDetail({ page }) {
+export default function CmsPageDetail({
+  page,
+  portfolioProjects = [],
+  portfolioCategories = [],
+  portfolioContent = {},
+  reviews = [],
+  newsletter = {},
+  contact = {},
+}) {
   const hero = page.image || "/images/work-1.webp";
+  const sections = normalizePageSections(page.sections);
 
   return (
     <main className="flex flex-1 flex-col">
@@ -21,7 +33,10 @@ export default function CmsPageDetail({ page }) {
           className="object-cover"
           sizes="100vw"
         />
-        <div className="service-detail-hero-overlay absolute inset-0" aria-hidden="true" />
+        <div
+          className="service-detail-hero-overlay absolute inset-0"
+          aria-hidden="true"
+        />
 
         <div className="section-shell relative z-10 flex min-h-[48vh] flex-col items-center justify-center py-16 text-center sm:min-h-[54vh]">
           <nav className="flex flex-wrap items-center justify-center gap-2 text-xs font-medium text-white/70 sm:text-[13px]">
@@ -45,16 +60,51 @@ export default function CmsPageDetail({ page }) {
         </div>
       </section>
 
-      <section className="section-shell bg-bg-main">
-        <div className="mx-auto max-w-7xl" data-reveal="up">
-          <article className="cms-html-wrap">
-            <HtmlContent
-              className="text-base leading-relaxed text-text-secondary sm:text-lg"
-              html={page.content || ""}
+      {sections.map((section) => {
+        if (section.type === "content") {
+          if (!page.content) return null;
+          return (
+            <section
+              key="content"
+              className="section-shell bg-bg-main"
+            >
+              <div className="mx-auto max-w-7xl" data-reveal="up">
+                <article className="cms-html-wrap">
+                  <HtmlContent
+                    className="text-base leading-relaxed text-text-secondary sm:text-lg"
+                    html={page.content || ""}
+                  />
+                </article>
+              </div>
+            </section>
+          );
+        }
+
+        if (section.type === "portfolio") {
+          return (
+            <Portfolio
+              key="portfolio"
+              content={portfolioContent}
+              projects={portfolioProjects}
+              categories={portfolioCategories}
             />
-          </article>
-        </div>
-      </section>
+          );
+        }
+
+        if (section.type === "reviews") {
+          return <Testimonials key="reviews" reviews={reviews} />;
+        }
+
+        if (section.type === "newsletter") {
+          return <Newsletter key="newsletter" content={newsletter} />;
+        }
+
+        if (section.type === "contact") {
+          return <Contact key="contact" content={contact} />;
+        }
+
+        return null;
+      })}
     </main>
   );
 }

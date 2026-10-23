@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { PAGE_SECTION_TYPE_KEYS } from "@/lib/pageSections";
 
 const CmsPageSchema = new mongoose.Schema(
   {
@@ -8,6 +9,21 @@ const CmsPageSchema = new mongoose.Schema(
     image: { type: String, default: "" },
     content: { type: String, default: "" },
     published: { type: Boolean, default: true },
+    /** Ordered blocks shown on the public page */
+    sections: {
+      type: [
+        {
+          type: {
+            type: String,
+            enum: PAGE_SECTION_TYPE_KEYS,
+            required: true,
+          },
+          name: { type: String, default: "" },
+          sectionId: { type: String, default: "" },
+        },
+      ],
+      default: [{ type: "content", name: "Content" }],
+    },
   },
   { timestamps: true }
 );
