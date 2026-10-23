@@ -38,6 +38,9 @@ yarn-error.log*
 .env.test.local
 .env.production.local
 
+# Local Cloudinary URL remap (contains cloud name; seed-only, not for deploy)
+scripts/cloudinary-map.json
+
 # uploaded admin media (keep folder)
 /public/uploads/*
 !/public/uploads/.gitkeep
