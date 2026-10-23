@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import AddButtonField from "@/components/admin/AddButtonField";
 import AdminShell from "@/components/admin/AdminShell";
+import { useAdminSaveHotkey } from "@/components/admin/AdminSaveContext";
 import { useAdminToast } from "@/components/admin/AdminToast";
 import IconPicker from "@/components/admin/IconPicker";
 import ImageField from "@/components/admin/ImageField";
@@ -90,6 +91,7 @@ function AdminHomePageInner() {
   const update = (patch) => setData({ ...data, ...patch });
 
   const save = async () => {
+    if (saving || !sections) return;
     setSaving(true);
     setError("");
     try {
@@ -105,6 +107,8 @@ function AdminHomePageInner() {
       setSaving(false);
     }
   };
+
+  useAdminSaveHotkey(save, Boolean(sections));
 
   const editor = useMemo(() => {
     if (!sections) return null;

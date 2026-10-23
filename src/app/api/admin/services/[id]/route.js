@@ -4,6 +4,7 @@ import { NotFoundError } from "@/lib/api/errors";
 import { requireAdmin } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { Service } from "@/models/Service";
+import { revalidatePublicSite } from "@/lib/revalidatePublic";
 
 export const GET = asyncHandler(async (_request, { params }) => {
   await requireAdmin();
@@ -30,6 +31,7 @@ export const PUT = asyncHandler(async (request, { params }) => {
   });
 
   if (!service) throw new NotFoundError("Service not found");
+  revalidatePublicSite();
   return ApiResponse.success(service, "Service updated");
 });
 
@@ -39,5 +41,6 @@ export const DELETE = asyncHandler(async (_request, { params }) => {
   await connectDB();
   const service = await Service.findByIdAndDelete(id);
   if (!service) throw new NotFoundError("Service not found");
+  revalidatePublicSite();
   return ApiResponse.success(null, "Service deleted");
 });

@@ -4,6 +4,7 @@ import { NotFoundError } from "@/lib/api/errors";
 import { requireAdmin } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { CmsPage } from "@/models/CmsPage";
+import { revalidatePublicSite } from "@/lib/revalidatePublic";
 
 export const GET = asyncHandler(async (_request, { params }) => {
   await requireAdmin();
@@ -30,6 +31,7 @@ export const PUT = asyncHandler(async (request, { params }) => {
   });
 
   if (!page) throw new NotFoundError("Page not found");
+  revalidatePublicSite();
   return ApiResponse.success(page, "Page updated");
 });
 
@@ -39,5 +41,6 @@ export const DELETE = asyncHandler(async (_request, { params }) => {
   await connectDB();
   const page = await CmsPage.findByIdAndDelete(id);
   if (!page) throw new NotFoundError("Page not found");
+  revalidatePublicSite();
   return ApiResponse.success(null, "Page deleted");
 });

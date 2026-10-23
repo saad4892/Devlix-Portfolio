@@ -1,11 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { FiChevronDown, FiPlus, FiTrash2 } from "react-icons/fi";
 import AdminShell from "@/components/admin/AdminShell";
+import { useAdminSaveHotkey } from "@/components/admin/AdminSaveContext";
 import { useAdminToast } from "@/components/admin/AdminToast";
 import ImageField from "@/components/admin/ImageField";
 import { adminFetch } from "@/components/admin/adminApi";
+import {
+  getSocialIcon,
+  normalizeSocialLinks,
+  SOCIAL_ICON_OPTIONS,
+} from "@/lib/socialIcons";
 
 const DEFAULT_NAV = [
   { label: "Home", href: "/#home" },
@@ -141,6 +147,105 @@ function cleanLinks(list) {
     .filter((l) => l.label && l.href);
 }
 
+function SocialLinksEditor({ links, onChange }) {
+  const setItem = (index, patch) => {
+    const next = [...links];
+    next[index] = { ...next[index], ...patch };
+    onChange(next);
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <div>
+          <p className="text-sm font-medium text-[var(--admin-text)]">
+            Social icons
+          </p>
+          <p className="text-[11px] text-[var(--admin-muted)]">
+            React Icons — add as many as you want for the footer.
+          </p>
+        </div>
+        <button
+          type="button"
+          className="admin-btn admin-btn-ghost !px-2 !py-1 text-xs"
+          onClick={() =>
+            onChange([
+              ...links,
+              { label: "", href: "https://", icon: "FaLinkedinIn" },
+            ])
+          }
+        >
+          <FiPlus size={12} /> Add icon
+        </button>
+      </div>
+
+      {!links.length ? (
+        <p className="text-sm text-[var(--admin-muted)]">No social links yet.</p>
+      ) : null}
+
+      <div className="space-y-2">
+        {links.map((item, index) => {
+          const Icon = getSocialIcon(item.icon);
+          return (
+            <div
+              key={index}
+              className="grid gap-2 rounded-lg border border-white/10 bg-white/[0.02] p-3 md:grid-cols-[auto_1fr_1.2fr_1.4fr_auto]"
+            >
+              <div className="flex items-end pb-2">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 text-[var(--admin-primary)]">
+                  <Icon size={18} />
+                </span>
+              </div>
+              <div>
+                <label className="admin-label">Icon</label>
+                <select
+                  className="admin-input"
+                  value={item.icon || "FiGlobe"}
+                  onChange={(e) => setItem(index, { icon: e.target.value })}
+                >
+                  {SOCIAL_ICON_OPTIONS.map((opt) => (
+                    <option key={opt.key} value={opt.key}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="admin-label">Label</label>
+                <input
+                  className="admin-input"
+                  value={item.label || ""}
+                  placeholder="LinkedIn"
+                  onChange={(e) => setItem(index, { label: e.target.value })}
+                />
+              </div>
+              <div>
+                <label className="admin-label">URL</label>
+                <input
+                  className="admin-input"
+                  value={item.href || ""}
+                  placeholder="https://…"
+                  onChange={(e) => setItem(index, { href: e.target.value })}
+                />
+              </div>
+              <div className="flex items-end">
+                <button
+                  type="button"
+                  className="admin-btn admin-btn-danger !px-3"
+                  onClick={() => onChange(links.filter((_, i) => i !== index))}
+                  aria-label="Remove"
+                >
+                  <FiTrash2 size={14} />
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export default function AdminSettingsPage() {
   const toast = useAdminToast();
   const [form, setForm] = useState(null);
@@ -167,6 +272,7 @@ export default function AdminSettingsPage() {
             Array.isArray(data.footerLinks) && data.footerLinks.length
               ? data.footerLinks
               : nav.filter((l) => l.href !== "/#home"),
+          socialLinks: normalizeSocialLinks(data),
           socials: data.socials || {},
           footerLogoUrl:
             data.footerLogoUrl || "/images/devlix-logo-white.png",
@@ -178,7 +284,8 @@ export default function AdminSettingsPage() {
   const update = (patch) => setForm((prev) => ({ ...prev, ...patch }));
   const toggle = (key) => setOpen((prev) => ({ ...prev, [key]: !prev[key] }));
 
-  const save = async () => {
+  const save = useCallback(async () => {
+    if (!form || saving) return;
     setSaving(true);
     setError("");
     try {
@@ -186,6 +293,13 @@ export default function AdminSettingsPage() {
         ...form,
         navLinks: cleanLinks(form.navLinks),
         footerLinks: cleanLinks(form.footerLinks),
+        socialLinks: (form.socialLinks || [])
+          .map((s) => ({
+            label: String(s.label || "").trim(),
+            href: String(s.href || "").trim(),
+            icon: String(s.icon || "FiGlobe").trim() || "FiGlobe",
+          }))
+          .filter((s) => s.href),
       };
       await adminFetch("/api/admin/settings", {
         method: "PUT",
@@ -198,7 +312,9 @@ export default function AdminSettingsPage() {
     } finally {
       setSaving(false);
     }
-  };
+  }, [form, saving, toast]);
+
+  useAdminSaveHotkey(save, Boolean(form));
 
   return (
     <AdminShell
@@ -322,40 +438,10 @@ export default function AdminSettingsPage() {
                   placeholder="Built with care for modern brands."
                 />
               </div>
-              <div>
-                <label className="admin-label">LinkedIn</label>
-                <input
-                  className="admin-input"
-                  value={form.socials?.linkedin || ""}
-                  onChange={(e) =>
-                    update({
-                      socials: { ...form.socials, linkedin: e.target.value },
-                    })
-                  }
-                />
-              </div>
-              <div>
-                <label className="admin-label">X / Twitter</label>
-                <input
-                  className="admin-input"
-                  value={form.socials?.twitter || ""}
-                  onChange={(e) =>
-                    update({
-                      socials: { ...form.socials, twitter: e.target.value },
-                    })
-                  }
-                />
-              </div>
-              <div>
-                <label className="admin-label">GitHub</label>
-                <input
-                  className="admin-input"
-                  value={form.socials?.github || ""}
-                  onChange={(e) =>
-                    update({
-                      socials: { ...form.socials, github: e.target.value },
-                    })
-                  }
+              <div className="md:col-span-2 border-t border-white/5 pt-4">
+                <SocialLinksEditor
+                  links={form.socialLinks || []}
+                  onChange={(socialLinks) => update({ socialLinks })}
                 />
               </div>
             </div>

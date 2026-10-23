@@ -4,6 +4,7 @@ import { ValidationError } from "@/lib/api/errors";
 import { requireAdmin } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { PortfolioCategory } from "@/models/PortfolioCategory";
+import { revalidatePublicSite } from "@/lib/revalidatePublic";
 
 export const GET = asyncHandler(async () => {
   await requireAdmin();
@@ -33,6 +34,7 @@ export const POST = asyncHandler(async (request) => {
     order: Number.isFinite(order) ? order : (max?.order || 0) + 1,
   });
 
+  revalidatePublicSite();
   return ApiResponse.created(item.toObject(), "Category created");
 });
 
@@ -58,5 +60,6 @@ export const PUT = asyncHandler(async (request) => {
   }
 
   const categories = await PortfolioCategory.find().sort({ order: 1 }).lean();
+  revalidatePublicSite();
   return ApiResponse.success(categories, "Categories saved");
 });

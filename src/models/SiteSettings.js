@@ -21,10 +21,25 @@ const SiteSettingsSchema = new mongoose.Schema(
       type: String,
       default: "/images/devlix-logo-white.png",
     },
+    /** @deprecated Prefer socialLinks — kept for older documents */
     socials: {
       linkedin: { type: String, default: "#" },
       twitter: { type: String, default: "#" },
       github: { type: String, default: "#" },
+    },
+    socialLinks: {
+      type: [
+        {
+          label: { type: String, default: "" },
+          href: { type: String, default: "" },
+          icon: { type: String, default: "FiGlobe" },
+        },
+      ],
+      default: [
+        { label: "LinkedIn", href: "#", icon: "FaLinkedinIn" },
+        { label: "X", href: "#", icon: "FaXTwitter" },
+        { label: "GitHub", href: "#", icon: "FaGithub" },
+      ],
     },
     navLinks: {
       type: [

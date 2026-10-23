@@ -4,6 +4,7 @@ import { ValidationError } from "@/lib/api/errors";
 import { requireAdmin } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { TeamMember } from "@/models/TeamMember";
+import { revalidatePublicSite } from "@/lib/revalidatePublic";
 
 export const GET = asyncHandler(async () => {
   await requireAdmin();
@@ -36,5 +37,6 @@ export const POST = asyncHandler(async (request) => {
     order: body.order ?? count + 1,
   });
 
+  revalidatePublicSite();
   return ApiResponse.created(item, "Team member created");
 });

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import AdminShell from "@/components/admin/AdminShell";
+import { useAdminSaveHotkey } from "@/components/admin/AdminSaveContext";
 import { useAdminToast } from "@/components/admin/AdminToast";
 import { adminFetch } from "@/components/admin/adminApi";
 
@@ -75,6 +76,8 @@ export default function PackageEditorPage() {
       setSaving(false);
     }
   };
+
+  useAdminSaveHotkey(save);
 
   return (
     <AdminShell

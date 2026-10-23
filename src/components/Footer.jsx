@@ -3,8 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FaLinkedinIn, FaXTwitter } from "react-icons/fa6";
-import { FiGithub, FiMail, FiMapPin, FiPhone } from "react-icons/fi";
+import { FiMail, FiMapPin, FiPhone } from "react-icons/fi";
+import { getSocialIcon, normalizeSocialLinks } from "@/lib/socialIcons";
 
 const QUICK_LINKS = [
   { label: "About", href: "/#about" },
@@ -14,12 +14,6 @@ const QUICK_LINKS = [
   { label: "Packages", href: "/#packages" },
   { label: "Blogs", href: "/blogs" },
   { label: "Contact", href: "/#contact" },
-];
-
-const SOCIAL_ICONS = [
-  { key: "linkedin", label: "LinkedIn", Icon: FaLinkedinIn },
-  { key: "twitter", label: "X", Icon: FaXTwitter },
-  { key: "github", label: "GitHub", Icon: FiGithub },
 ];
 
 export default function Footer({ settings }) {
@@ -40,7 +34,7 @@ export default function Footer({ settings }) {
     settings?.copyrightText || "Built with care for modern brands.";
   const logoUrl =
     settings?.footerLogoUrl || "/images/devlix-logo-white.png";
-  const socials = settings?.socials || {};
+  const socialLinks = normalizeSocialLinks(settings);
   const quickLinks = settings?.footerLinks?.length
     ? settings.footerLinks
     : settings?.navLinks?.length
@@ -64,18 +58,32 @@ export default function Footer({ settings }) {
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/70">
               {footerText}
             </p>
-            <div className="mt-5 flex items-center gap-2.5">
-              {SOCIAL_ICONS.map(({ key, label, Icon }) => (
-                <Link
-                  key={label}
-                  href={socials[key] || "#"}
-                  aria-label={label}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-white/80 transition-colors hover:border-primary hover:bg-primary hover:text-white"
-                >
-                  <Icon size={15} />
-                </Link>
-              ))}
-            </div>
+            {socialLinks.length ? (
+              <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                {socialLinks.map((item, index) => {
+                  const Icon = getSocialIcon(item.icon);
+                  const href = item.href.startsWith("mailto:")
+                    ? item.href
+                    : item.href;
+                  return (
+                    <Link
+                      key={`${item.label}-${index}`}
+                      href={href || "#"}
+                      aria-label={item.label || "Social link"}
+                      target={href.startsWith("http") ? "_blank" : undefined}
+                      rel={
+                        href.startsWith("http")
+                          ? "noopener noreferrer"
+                          : undefined
+                      }
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-white/80 transition-colors hover:border-primary hover:bg-primary hover:text-white"
+                    >
+                      <Icon size={15} />
+                    </Link>
+                  );
+                })}
+              </div>
+            ) : null}
           </div>
 
           <div>
@@ -84,7 +92,7 @@ export default function Footer({ settings }) {
             </p>
             <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5">
               {quickLinks.map((link) => (
-                <li key={link.href}>
+                <li key={link.href + link.label}>
                   <Link
                     href={link.href}
                     className="link-underline link-underline--primary text-sm text-white/75 transition-colors hover:text-primary"

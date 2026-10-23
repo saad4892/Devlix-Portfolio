@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import AdminShell from "@/components/admin/AdminShell";
+import { useAdminSaveHotkey } from "@/components/admin/AdminSaveContext";
 import { useAdminToast } from "@/components/admin/AdminToast";
 import AdminViewLink from "@/components/admin/AdminViewLink";
 import HtmlEditor from "@/components/admin/HtmlEditor";
@@ -63,6 +64,8 @@ export default function PageEditorPage() {
       setSaving(false);
     }
   };
+
+  useAdminSaveHotkey(save);
 
   const publicPath = form.slug ? `/${form.slug}` : null;
 

@@ -4,6 +4,7 @@ import { NotFoundError } from "@/lib/api/errors";
 import { requireAdmin } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { Blog } from "@/models/Blog";
+import { revalidatePublicSite } from "@/lib/revalidatePublic";
 
 export const GET = asyncHandler(async (_request, { params }) => {
   await requireAdmin();
@@ -30,6 +31,7 @@ export const PUT = asyncHandler(async (request, { params }) => {
   });
 
   if (!blog) throw new NotFoundError("Blog not found");
+  revalidatePublicSite();
   return ApiResponse.success(blog, "Blog updated");
 });
 
@@ -39,5 +41,6 @@ export const DELETE = asyncHandler(async (_request, { params }) => {
   await connectDB();
   const blog = await Blog.findByIdAndDelete(id);
   if (!blog) throw new NotFoundError("Blog not found");
+  revalidatePublicSite();
   return ApiResponse.success(null, "Blog deleted");
 });

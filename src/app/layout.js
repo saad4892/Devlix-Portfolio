@@ -4,8 +4,10 @@ import Header from "@/components/Header";
 import { getSiteSettings } from "@/lib/content";
 import "./globals.css";
 
-// Cache layout/settings briefly — force-dynamic made every page wait on Mongo (very slow on Netlify)
-export const revalidate = 60;
+// Fresh settings/nav/footer on each request so admin saves show immediately
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+export const fetchCache = "force-no-store";
 
 export const metadata = {
   title: "Devlix",

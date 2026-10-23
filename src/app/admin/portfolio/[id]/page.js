@@ -4,6 +4,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { FiChevronDown, FiPlus, FiTrash2 } from "react-icons/fi";
 import AdminShell from "@/components/admin/AdminShell";
+import { useAdminSaveHotkey } from "@/components/admin/AdminSaveContext";
 import { useAdminToast } from "@/components/admin/AdminToast";
 import HtmlEditor from "@/components/admin/HtmlEditor";
 import ImageField from "@/components/admin/ImageField";
@@ -270,6 +271,8 @@ export default function PortfolioEditorPage() {
       setSaving(false);
     }
   };
+
+  useAdminSaveHotkey(save);
 
   return (
     <AdminShell

@@ -256,10 +256,16 @@ function AdminShellInner({ children, title, subtitle, actions }) {
         className={`admin-sidebar ${sidebarOpen ? "is-open" : ""}`}
       >
         <div className="admin-sidebar-top">
-          <Link href="/admin" className="admin-brand">
+          <Link
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="admin-brand"
+            title="View site"
+          >
             <Image
               src="/images/devlix-logo-white.png"
-              alt="Devlix"
+              alt="Devlix — View site"
               width={130}
               height={36}
               className="h-8 w-auto"

@@ -3,6 +3,7 @@ import { asyncHandler } from "@/lib/api/asyncHandler";
 import { ValidationError } from "@/lib/api/errors";
 import { requireAdmin } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
+import { revalidatePublicSite } from "@/lib/revalidatePublic";
 import { HOME_SECTIONS } from "@/lib/seed-data";
 import { HomeSection } from "@/models/HomeSection";
 
@@ -38,5 +39,6 @@ export const PUT = asyncHandler(async (request) => {
     { upsert: true, new: true }
   );
 
+  revalidatePublicSite();
   return ApiResponse.success(section, "Home section saved");
 });

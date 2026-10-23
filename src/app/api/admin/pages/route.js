@@ -4,6 +4,7 @@ import { ValidationError } from "@/lib/api/errors";
 import { requireAdmin } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { CmsPage } from "@/models/CmsPage";
+import { revalidatePublicSite } from "@/lib/revalidatePublic";
 
 export const GET = asyncHandler(async () => {
   await requireAdmin();
@@ -29,5 +30,6 @@ export const POST = asyncHandler(async (request) => {
     slug: String(body.slug).trim().toLowerCase(),
   });
 
+  revalidatePublicSite();
   return ApiResponse.created(page, "Page created");
 });

@@ -56,6 +56,11 @@ export const POST = asyncHandler(async () => {
         "Software, websites, and growth solutions that help modern businesses ship faster and scale with confidence.",
       copyrightText: "Built with care for modern brands.",
       socials: { linkedin: "#", twitter: "#", github: "#" },
+      socialLinks: [
+        { label: "LinkedIn", href: "#", icon: "FaLinkedinIn" },
+        { label: "X", href: "#", icon: "FaXTwitter" },
+        { label: "GitHub", href: "#", icon: "FaGithub" },
+      ],
       navLinks: [
         { label: "Home", href: "/#home" },
         { label: "About", href: "/#about" },

@@ -68,6 +68,11 @@ export async function getSiteSettings() {
     copyrightText: "Built with care for modern brands.",
     footerLogoUrl: "/images/devlix-logo-white.png",
     socials: { linkedin: "#", twitter: "#", github: "#" },
+    socialLinks: [
+      { label: "LinkedIn", href: "#", icon: "FaLinkedinIn" },
+      { label: "X", href: "#", icon: "FaXTwitter" },
+      { label: "GitHub", href: "#", icon: "FaGithub" },
+    ],
     navLinks: [
       { label: "Home", href: "/#home" },
       { label: "About", href: "/#about" },

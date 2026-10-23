@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import AdminShell from "@/components/admin/AdminShell";
+import { useAdminSaveHotkey } from "@/components/admin/AdminSaveContext";
 import { useAdminToast } from "@/components/admin/AdminToast";
 import HtmlEditor from "@/components/admin/HtmlEditor";
 import ImageField from "@/components/admin/ImageField";
@@ -71,6 +72,8 @@ export default function BlogEditorPage() {
       setSaving(false);
     }
   };
+
+  useAdminSaveHotkey(save);
 
   return (
     <AdminShell

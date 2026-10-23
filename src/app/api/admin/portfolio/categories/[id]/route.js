@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { PortfolioCategory } from "@/models/PortfolioCategory";
 import { Portfolio } from "@/models/Portfolio";
+import { revalidatePublicSite } from "@/lib/revalidatePublic";
 
 export const GET = asyncHandler(async (_request, { params }) => {
   await requireAdmin();
@@ -47,6 +48,8 @@ export const PUT = asyncHandler(async (request, { params }) => {
     await Portfolio.updateMany({ category: oldName }, { $set: { category: name } });
   }
 
+  revalidatePublicSite();
+
   return ApiResponse.success(existing.toObject(), "Category updated");
 });
 
@@ -56,5 +59,6 @@ export const DELETE = asyncHandler(async (_request, { params }) => {
   await connectDB();
   const item = await PortfolioCategory.findByIdAndDelete(id);
   if (!item) throw new NotFoundError("Category not found");
+  revalidatePublicSite();
   return ApiResponse.success(null, "Category deleted");
 });
