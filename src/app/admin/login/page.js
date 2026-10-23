@@ -47,7 +47,7 @@ export default function AdminLoginPage() {
           </p>
         </div>
 
-        <form onSubmit={onSubmit} className="space-y-4">
+        <form onSubmit={onSubmit} className="space-y-4" suppressHydrationWarning>
           <div>
             <label className="mb-1.5 block text-xs font-medium tracking-wide text-white/50 uppercase">
               Email
@@ -55,6 +55,7 @@ export default function AdminLoginPage() {
             <input
               className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none focus:border-[#36b2cc]"
               type="email"
+              name="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -69,6 +70,7 @@ export default function AdminLoginPage() {
             <input
               className="w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white outline-none focus:border-[#36b2cc]"
               type="password"
+              name="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required

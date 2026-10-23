@@ -33,12 +33,20 @@ export class ApiResponse {
   }
 
   static fromError(error) {
+    const raw = String(error?.message || "");
+
+    const missingEnv = raw.match(/Missing required environment variable:\s*(\w+)/i);
+    if (missingEnv) {
+      return ApiResponse.error(
+        `Server misconfigured: set ${missingEnv[1]} in Netlify → Environment variables, then redeploy.`,
+        500
+      );
+    }
+
     const isDb =
       error?.name === "MongooseServerSelectionError" ||
       error?.name === "MongoServerSelectionError" ||
-      /ECONNREFUSED|ENOTFOUND|querySrv|MongoNetworkError|timed out/i.test(
-        String(error?.message || "")
-      );
+      /ECONNREFUSED|ENOTFOUND|querySrv|MongoNetworkError|timed out/i.test(raw);
 
     if (isDb) {
       return ApiResponse.error(
