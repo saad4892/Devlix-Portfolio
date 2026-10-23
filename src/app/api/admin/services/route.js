@@ -8,7 +8,12 @@ import { Service } from "@/models/Service";
 export const GET = asyncHandler(async () => {
   await requireAdmin();
   await connectDB();
-  const services = await Service.find().sort({ order: 1 }).lean();
+  const services = await Service.find()
+    .select(
+      "title slug published homeFeatured homeHighlight order createdAt updatedAt"
+    )
+    .sort({ order: 1 })
+    .lean();
   return ApiResponse.success(services);
 });
 

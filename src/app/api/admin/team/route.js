@@ -8,7 +8,12 @@ import { TeamMember } from "@/models/TeamMember";
 export const GET = asyncHandler(async () => {
   await requireAdmin();
   await connectDB();
-  const items = await TeamMember.find().sort({ order: 1 }).lean();
+  const items = await TeamMember.find()
+    .select(
+      "name slug role image published featuredOnHome order createdAt updatedAt"
+    )
+    .sort({ order: 1 })
+    .lean();
   return ApiResponse.success(items);
 });
 

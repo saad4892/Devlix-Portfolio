@@ -8,7 +8,10 @@ import { CmsPage } from "@/models/CmsPage";
 export const GET = asyncHandler(async () => {
   await requireAdmin();
   await connectDB();
-  const pages = await CmsPage.find().sort({ createdAt: -1 }).lean();
+  const pages = await CmsPage.find()
+    .select("title slug published excerpt image createdAt updatedAt")
+    .sort({ createdAt: -1 })
+    .lean();
   return ApiResponse.success(pages);
 });
 

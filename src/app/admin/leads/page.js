@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { FiTrash2 } from "react-icons/fi";
 import AdminShell from "@/components/admin/AdminShell";
+import { AdminCardSkeleton } from "@/components/admin/AdminSkeleton";
 import { useAdminToast } from "@/components/admin/AdminToast";
 import { adminFetch } from "@/components/admin/adminApi";
 
@@ -18,15 +19,18 @@ function formatDate(value) {
 export default function AdminLeadsPage() {
   const toast = useAdminToast();
   const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("all");
   const [error, setError] = useState("");
   const [openId, setOpenId] = useState(null);
 
   const load = () => {
+    setLoading(true);
     const q = filter === "all" ? "" : `?type=${filter}`;
     return adminFetch(`/api/admin/leads${q}`)
       .then((res) => setItems(res.data || []))
-      .catch((err) => setError(err.message));
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
   };
 
   useEffect(() => {
@@ -83,7 +87,8 @@ export default function AdminLeadsPage() {
       </div>
 
       <div className="space-y-3">
-        {items.map((item) => {
+        {!loading &&
+          items.map((item) => {
           const open = openId === item._id;
           return (
             <article
@@ -173,7 +178,9 @@ export default function AdminLeadsPage() {
           );
         })}
 
-        {!items.length ? (
+        {loading ? <AdminCardSkeleton count={3} /> : null}
+
+        {!loading && !items.length ? (
           <div className="admin-card px-4 py-10 text-center text-sm text-[var(--admin-muted)]">
             No leads yet — they appear here when someone submits a form on the site.
           </div>

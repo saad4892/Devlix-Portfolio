@@ -8,7 +8,10 @@ import { Blog } from "@/models/Blog";
 export const GET = asyncHandler(async () => {
   await requireAdmin();
   await connectDB();
-  const blogs = await Blog.find().sort({ order: 1, createdAt: -1 }).lean();
+  const blogs = await Blog.find()
+    .select("title slug date published order image createdAt updatedAt")
+    .sort({ order: 1, createdAt: -1 })
+    .lean();
   return ApiResponse.success(blogs);
 });
 

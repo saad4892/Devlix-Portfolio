@@ -8,7 +8,13 @@ import { Portfolio } from "@/models/Portfolio";
 export const GET = asyncHandler(async () => {
   await requireAdmin();
   await connectDB();
-  const items = await Portfolio.find().sort({ order: 1 }).lean();
+  // List view only — skip heavy contentBlocks / gallery payloads
+  const items = await Portfolio.find()
+    .select(
+      "title slug category year published featuredOnHome order image createdAt updatedAt"
+    )
+    .sort({ order: 1 })
+    .lean();
   return ApiResponse.success(items);
 });
 

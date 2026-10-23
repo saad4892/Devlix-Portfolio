@@ -1102,3 +1102,33 @@
 .ck.ck-button-save {
   color: #36b2cc !important;
 }
+
+/* Loading skeletons — keep layout stable while lists fetch */
+@keyframes admin-skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.admin-skeleton-bar {
+  display: block;
+  height: 0.7rem;
+  border-radius: 0.35rem;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.06),
+    rgba(255, 255, 255, 0.12),
+    rgba(255, 255, 255, 0.06)
+  );
+  background-size: 200% 100%;
+  animation: admin-skeleton-pulse 1.2s ease-in-out infinite;
+}
+
+.admin-skeleton-row td {
+  padding-top: 1.05rem;
+  padding-bottom: 1.05rem;
+}

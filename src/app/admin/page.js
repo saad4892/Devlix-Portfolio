@@ -14,6 +14,7 @@ import {
   FiUsers,
 } from "react-icons/fi";
 import AdminShell from "@/components/admin/AdminShell";
+import { AdminStatSkeleton } from "@/components/admin/AdminSkeleton";
 import { useAdminToast } from "@/components/admin/AdminToast";
 import { adminFetch } from "@/components/admin/adminApi";
 
@@ -69,22 +70,30 @@ export default function AdminDashboardPage() {
         <p className="mb-4 text-sm text-[var(--admin-danger)]">{error}</p>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-        {CARDS.map(({ key, label, href, icon: Icon }) => (
-          <Link key={key} href={href} className="admin-card admin-stat block p-5">
-            <div className="flex items-center justify-between">
-              <span className="rounded-xl bg-[var(--admin-primary-soft)] p-2.5 text-[var(--admin-primary)]">
-                <Icon size={18} />
-              </span>
-              <span className="text-xs text-[var(--admin-muted)]">Manage</span>
-            </div>
-            <p className="mt-6 text-3xl font-medium tracking-tight">
-              {stats ? stats[key] ?? 0 : "—"}
-            </p>
-            <p className="mt-1 text-sm text-[var(--admin-muted)]">{label}</p>
-          </Link>
-        ))}
-      </div>
+      {!stats ? (
+        <AdminStatSkeleton count={CARDS.length} />
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+          {CARDS.map(({ key, label, href, icon: Icon }) => (
+            <Link
+              key={key}
+              href={href}
+              className="admin-card admin-stat block p-5"
+            >
+              <div className="flex items-center justify-between">
+                <span className="rounded-xl bg-[var(--admin-primary-soft)] p-2.5 text-[var(--admin-primary)]">
+                  <Icon size={18} />
+                </span>
+                <span className="text-xs text-[var(--admin-muted)]">Manage</span>
+              </div>
+              <p className="mt-6 text-3xl font-medium tracking-tight">
+                {stats[key] ?? 0}
+              </p>
+              <p className="mt-1 text-sm text-[var(--admin-muted)]">{label}</p>
+            </Link>
+          ))}
+        </div>
+      )}
 
       <div className="admin-card mt-6 p-6">
         <h2 className="text-lg font-medium">Quick actions</h2>
