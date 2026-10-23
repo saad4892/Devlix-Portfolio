@@ -33,6 +33,20 @@ export class ApiResponse {
   }
 
   static fromError(error) {
+    const isDb =
+      error?.name === "MongooseServerSelectionError" ||
+      error?.name === "MongoServerSelectionError" ||
+      /ECONNREFUSED|ENOTFOUND|querySrv|MongoNetworkError|timed out/i.test(
+        String(error?.message || "")
+      );
+
+    if (isDb) {
+      return ApiResponse.error(
+        "Database unavailable. Check MONGODB_URI and Atlas Network Access (0.0.0.0/0).",
+        503
+      );
+    }
+
     const status = error?.statusCode || 500;
     const message =
       error?.isOperational || error?.name === "ValidationError"

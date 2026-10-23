@@ -2,13 +2,19 @@ import dns from "dns";
 import mongoose from "mongoose";
 import { env } from "@/lib/env";
 
-// Windows / ISP DNS often blocks MongoDB SRV (querySrv ECONNREFUSED).
-// Prefer public resolvers so mongodb+srv:// can still work if used.
-try {
-  dns.setServers(["8.8.8.8", "1.1.1.1", "8.8.4.4"]);
-  dns.setDefaultResultOrder("ipv4first");
-} catch {
-  /* ignore in restricted runtimes */
+// Local Windows / ISP DNS sometimes blocks mongodb+srv SRV lookups.
+// Do NOT override DNS on Netlify/AWS Lambda — that breaks Atlas connectivity.
+const isServerless =
+  process.env.NETLIFY === "true" ||
+  Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME);
+
+if (!isServerless && process.platform === "win32") {
+  try {
+    dns.setServers(["8.8.8.8", "1.1.1.1", "8.8.4.4"]);
+    dns.setDefaultResultOrder("ipv4first");
+  } catch {
+    /* ignore in restricted runtimes */
+  }
 }
 
 const globalForMongoose = globalThis;
@@ -25,10 +31,12 @@ export async function connectDB() {
   }
 
   if (!cache.promise) {
+    // Small pool for serverless; avoid long hangs on cold start
     cache.promise = mongoose.connect(env.mongodbUri, {
       bufferCommands: false,
-      maxPoolSize: 10,
-      serverSelectionTimeoutMS: 15000,
+      maxPoolSize: 1,
+      serverSelectionTimeoutMS: 10000,
+      socketTimeoutMS: 20000,
       family: 4,
     });
   }

@@ -1,8 +1,11 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 export default function CustomCursor() {
+  const pathname = usePathname();
+  const isAdmin = pathname?.startsWith("/admin");
   const dotRef = useRef(null);
   const ringRef = useRef(null);
   const mouse = useRef({ x: -100, y: -100 });
@@ -10,6 +13,8 @@ export default function CustomCursor() {
   const rafRef = useRef(0);
 
   useEffect(() => {
+    if (isAdmin) return undefined;
+
     const finePointer = window.matchMedia("(pointer: fine)").matches;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!finePointer || reduceMotion) return undefined;
@@ -79,7 +84,9 @@ export default function CustomCursor() {
       document.removeEventListener("mouseleave", onLeaveWindow);
       cancelAnimationFrame(rafRef.current);
     };
-  }, []);
+  }, [isAdmin]);
+
+  if (isAdmin) return null;
 
   return (
     <div className="custom-cursor-root" aria-hidden="true">

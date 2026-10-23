@@ -59,6 +59,7 @@ export default function AdminLoginPage() {
               onChange={(e) => setEmail(e.target.value)}
               required
               autoComplete="username"
+              suppressHydrationWarning
             />
           </div>
           <div>
@@ -72,6 +73,7 @@ export default function AdminLoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               required
               autoComplete="current-password"
+              suppressHydrationWarning
             />
           </div>
 

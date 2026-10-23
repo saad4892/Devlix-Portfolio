@@ -4,7 +4,8 @@ import Header from "@/components/Header";
 import { getSiteSettings } from "@/lib/content";
 import "./globals.css";
 
-export const dynamic = "force-dynamic";
+// Cache layout/settings briefly — force-dynamic made every page wait on Mongo (very slow on Netlify)
+export const revalidate = 60;
 
 export const metadata = {
   title: "Devlix",
