@@ -26,7 +26,8 @@ jobs:
           cache: npm
 
       - name: Install
-        run: npm ci
+        # npm install (not ci): lock can miss optional platform deps like @emnapi/*
+        run: npm install --no-audit --no-fund
 
       - name: Build
         env:
