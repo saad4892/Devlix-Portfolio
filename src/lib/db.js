@@ -31,11 +31,13 @@ export async function connectDB() {
   }
 
   if (!cache.promise) {
-    // Small pool for serverless; avoid long hangs on cold start
+    // Serverless: tiny pool. VPS/local: allow parallel page queries.
+    const pool = isServerless ? 1 : 10;
     cache.promise = mongoose.connect(env.mongodbUri, {
       bufferCommands: false,
-      maxPoolSize: 1,
-      serverSelectionTimeoutMS: 10000,
+      maxPoolSize: pool,
+      minPoolSize: isServerless ? 0 : 1,
+      serverSelectionTimeoutMS: 8000,
       socketTimeoutMS: 20000,
       family: 4,
     });

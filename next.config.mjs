@@ -2,11 +2,14 @@
 const nextConfig = {
   /* config options here */
   reactCompiler: true,
-  // CMS-driven site — avoid CDN/browser HTML cache lag after admin saves
+  experimental: {
+    optimizePackageImports: ["react-icons"],
+  },
   async headers() {
     return [
       {
-        source: "/:path*",
+        // Keep admin fresh; public pages use ISR + revalidateTag after CMS saves
+        source: "/admin/:path*",
         headers: [
           {
             key: "Cache-Control",
@@ -14,11 +17,22 @@ const nextConfig = {
           },
         ],
       },
+      {
+        source: "/images/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
+          },
+        ],
+      },
     ];
   },
   images: {
-    // Avoid stale optimized images after replacing files in /public
-    minimumCacheTTL: 0,
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 86400,
+    deviceSizes: [640, 750, 828, 1080, 1200],
+    imageSizes: [32, 48, 64, 96, 128, 256],
     localPatterns: [
       {
         pathname: "/images/**",

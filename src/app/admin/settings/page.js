@@ -34,6 +34,11 @@ const DEFAULT_FOOTER_LINKS = [
   { label: "Contact", href: "/#contact" },
 ];
 
+const DEFAULT_HEADER_CTA = {
+  label: "Get Consultation",
+  href: "/#contact",
+};
+
 function Accordion({ title, hint, open, onToggle, children }) {
   return (
     <div className="admin-card overflow-hidden">
@@ -268,6 +273,10 @@ export default function AdminSettingsPage() {
         setForm({
           ...data,
           navLinks: nav,
+          headerCta: {
+            label: data.headerCta?.label || DEFAULT_HEADER_CTA.label,
+            href: data.headerCta?.href || DEFAULT_HEADER_CTA.href,
+          },
           footerLinks:
             Array.isArray(data.footerLinks) && data.footerLinks.length
               ? data.footerLinks
@@ -290,8 +299,24 @@ export default function AdminSettingsPage() {
     setError("");
     try {
       const payload = {
-        ...form,
+        logoUrl: form.logoUrl,
+        email: form.email,
+        phone: form.phone,
+        address: form.address,
+        hours: form.hours,
+        footerText: form.footerText,
+        copyrightText: form.copyrightText,
+        footerLogoUrl: form.footerLogoUrl,
+        socials: form.socials,
         navLinks: cleanLinks(form.navLinks),
+        headerCta: {
+          label:
+            String(form.headerCta?.label || "").trim() ||
+            DEFAULT_HEADER_CTA.label,
+          href:
+            String(form.headerCta?.href || "").trim() ||
+            DEFAULT_HEADER_CTA.href,
+        },
         footerLinks: cleanLinks(form.footerLinks),
         socialLinks: (form.socialLinks || [])
           .map((s) => ({
@@ -301,10 +326,28 @@ export default function AdminSettingsPage() {
           }))
           .filter((s) => s.href),
       };
-      await adminFetch("/api/admin/settings", {
+      const res = await adminFetch("/api/admin/settings", {
         method: "PUT",
         body: JSON.stringify(payload),
       });
+      const data = res.data || {};
+      setForm((prev) => ({
+        ...prev,
+        ...data,
+        navLinks:
+          Array.isArray(data.navLinks) && data.navLinks.length
+            ? data.navLinks
+            : prev.navLinks,
+        headerCta: {
+          label: data.headerCta?.label || DEFAULT_HEADER_CTA.label,
+          href: data.headerCta?.href || DEFAULT_HEADER_CTA.href,
+        },
+        footerLinks:
+          Array.isArray(data.footerLinks) && data.footerLinks.length
+            ? data.footerLinks
+            : prev.footerLinks,
+        socialLinks: normalizeSocialLinks(data),
+      }));
       toast.success("Saved successfully");
     } catch (err) {
       setError(err.message);
@@ -389,13 +432,15 @@ export default function AdminSettingsPage() {
 
           <Accordion
             title="Header navigation"
-            hint="Top menu links"
+            hint="Top menu links & Consult button"
             open={open.header}
             onToggle={() => toggle("header")}
           >
             <p className="text-[11px] text-[var(--admin-muted)]">
               Paths like <code className="text-[var(--admin-text)]">/blogs</code>{" "}
               or <code className="text-[var(--admin-text)]">/#contact</code>.
+              Section links (<code className="text-[var(--admin-text)]">#…</code>
+              ) scroll on the same page — no full page loader.
             </p>
             <LinkListEditor
               links={form.navLinks || []}
@@ -404,6 +449,56 @@ export default function AdminSettingsPage() {
                 update({ navLinks: DEFAULT_NAV.map((l) => ({ ...l })) })
               }
             />
+
+            <div className="border-t border-white/5 pt-4">
+              <p className="mb-1 text-sm font-medium text-[var(--admin-text)]">
+                Header button (Consult)
+              </p>
+              <p className="mb-3 text-[11px] text-[var(--admin-muted)]">
+                Label + link for the primary header CTA. Use{" "}
+                <code className="text-[var(--admin-text)]">/#contact</code> to
+                scroll, or any route like{" "}
+                <code className="text-[var(--admin-text)]">/services</code>.
+              </p>
+              <div className="grid gap-2 rounded-lg border border-white/10 bg-white/[0.02] p-3 md:grid-cols-2">
+                <div>
+                  <label className="admin-label">Button label</label>
+                  <input
+                    className="admin-input"
+                    value={form.headerCta?.label || ""}
+                    placeholder="Get Consultation"
+                    onChange={(e) => {
+                      const label = e.target.value;
+                      setForm((prev) => ({
+                        ...prev,
+                        headerCta: {
+                          ...(prev.headerCta || DEFAULT_HEADER_CTA),
+                          label,
+                        },
+                      }));
+                    }}
+                  />
+                </div>
+                <div>
+                  <label className="admin-label">Button link</label>
+                  <input
+                    className="admin-input"
+                    value={form.headerCta?.href || ""}
+                    placeholder="/#contact"
+                    onChange={(e) => {
+                      const href = e.target.value;
+                      setForm((prev) => ({
+                        ...prev,
+                        headerCta: {
+                          ...(prev.headerCta || DEFAULT_HEADER_CTA),
+                          href,
+                        },
+                      }));
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
           </Accordion>
 
           <Accordion

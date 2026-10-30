@@ -18,7 +18,8 @@
   --text-secondary: #52656d;
   --border: #dce5e8;
 
-  --font-sans-flex: "Google Sans Flex", sans-serif;
+  /* next/font sets --font-sans-flex on <html>; this is the CSS fallback only */
+  --font-sans-flex: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
 @theme inline {
@@ -1595,4 +1596,168 @@ button,
 }
 .cms-html-wrap {
   overflow-x: auto;
+}
+
+/* —— Cinema + Adeel-style spinner loader —— */
+.dx-cinema {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.12s ease, visibility 0.12s ease;
+}
+
+.dx-cinema--boot,
+.dx-cinema--closing,
+.dx-cinema--closed,
+.dx-cinema--opening {
+  opacity: 1;
+  visibility: visible;
+}
+
+.dx-cinema--boot,
+.dx-cinema--closing,
+.dx-cinema--closed {
+  pointer-events: auto;
+}
+
+.dx-cinema__left,
+.dx-cinema__right {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 52%;
+  background: #000;
+  will-change: transform;
+  transition: transform 0.42s cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+.dx-cinema--closing .dx-cinema__left,
+.dx-cinema--closing .dx-cinema__right {
+  transition-duration: 0.28s;
+}
+
+.dx-cinema__left {
+  left: 0;
+  transform: translate3d(-105%, 0, 0);
+}
+
+.dx-cinema__right {
+  right: 0;
+  transform: translate3d(105%, 0, 0);
+}
+
+.dx-cinema--closing .dx-cinema__left,
+.dx-cinema--closed .dx-cinema__left,
+.dx-cinema--boot .dx-cinema__left {
+  transform: translate3d(0, 0, 0);
+}
+
+.dx-cinema--closing .dx-cinema__right,
+.dx-cinema--closed .dx-cinema__right,
+.dx-cinema--boot .dx-cinema__right {
+  transform: translate3d(0, 0, 0);
+}
+
+.dx-cinema--opening .dx-cinema__left,
+.dx-cinema--idle .dx-cinema__left {
+  transform: translate3d(-105%, 0, 0);
+}
+
+.dx-cinema--opening .dx-cinema__right,
+.dx-cinema--idle .dx-cinema__right {
+  transform: translate3d(105%, 0, 0);
+}
+
+.dx-cinema__center {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.dx-cinema__loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.35rem;
+  opacity: 0;
+  transform: scale(0.92);
+  transition:
+    opacity 0.28s ease,
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dx-cinema--boot .dx-cinema__loader,
+.dx-cinema--closing .dx-cinema__loader,
+.dx-cinema--closed .dx-cinema__loader {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.dx-cinema--opening .dx-cinema__loader {
+  opacity: 0;
+  transform: scale(0.94);
+  transition-duration: 0.28s;
+}
+
+.dx-cinema__logo-wrap {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 8rem;
+  height: 8rem;
+}
+
+.dx-cinema__logo {
+  position: relative;
+  z-index: 2;
+  height: 2.1rem;
+  width: auto;
+  display: block;
+}
+
+.dx-cinema__ring {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 50%;
+  border: 2px solid rgba(54, 178, 204, 0.15);
+  border-top-color: #36b2cc;
+  border-right-color: rgba(54, 178, 204, 0.55);
+  animation: dx-cinema-spin 0.85s linear infinite;
+}
+
+.dx-cinema__label {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-indent: 0.28em;
+  color: #36b2cc;
+  text-transform: uppercase;
+}
+
+@keyframes dx-cinema-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dx-cinema__left,
+  .dx-cinema__right,
+  .dx-cinema__loader {
+    transition-duration: 0.01ms !important;
+  }
+  .dx-cinema__ring {
+    animation: none;
+    border-color: #36b2cc;
+  }
 }

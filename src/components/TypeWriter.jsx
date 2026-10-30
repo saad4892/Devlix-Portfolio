@@ -2,6 +2,10 @@
 
 import { useEffect, useState } from "react";
 
+/**
+ * Starts with full text (good for LCP), then optionally re-plays type effect
+ * only when motion is allowed and preferInstant is false.
+ */
 export default function TypeWriter({
   text,
   as: Tag = "h1",
@@ -9,21 +13,25 @@ export default function TypeWriter({
   speed = 28,
   startDelay = 350,
   cursor = true,
+  /** Keep full text immediately — use for home hero LCP */
+  preferInstant = false,
 }) {
-  const [shown, setShown] = useState("");
-  const [done, setDone] = useState(false);
+  const [shown, setShown] = useState(text);
+  const [done, setDone] = useState(true);
 
   useEffect(() => {
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduceMotion) {
-      setShown(text);
-      setDone(true);
-      return;
-    }
+    setShown(text);
+    setDone(true);
 
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (preferInstant || reduceMotion || !text) return undefined;
+
+    // Soft replay after paint so LCP already has content
     let index = 0;
     let intervalId;
     const timeoutId = setTimeout(() => {
+      setDone(false);
+      setShown("");
       intervalId = setInterval(() => {
         index += 1;
         setShown(text.slice(0, index));
@@ -32,17 +40,17 @@ export default function TypeWriter({
           setDone(true);
         }
       }, speed);
-    }, startDelay);
+    }, Math.max(0, startDelay));
 
     return () => {
       clearTimeout(timeoutId);
       clearInterval(intervalId);
     };
-  }, [text, speed, startDelay]);
+  }, [text, speed, startDelay, preferInstant]);
 
   return (
-    <Tag className={className} aria-label={text}>
-      <span aria-hidden="true">{shown}</span>
+    <Tag className={className}>
+      {shown}
       {cursor && !done ? (
         <span className="typewriter-cursor" aria-hidden="true">
           |

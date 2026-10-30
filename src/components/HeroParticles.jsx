@@ -40,7 +40,7 @@ export default function HeroParticles() {
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const count = Math.max(28, Math.floor((width * height) / 20000));
+      const count = Math.min(36, Math.max(16, Math.floor((width * height) / 32000)));
       particles = Array.from({ length: count }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,

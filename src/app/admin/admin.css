@@ -673,53 +673,79 @@
   transform: translateX(1.15rem);
 }
 
+.admin-quick-set {
+  position: relative;
+}
+
+.admin-quick-set-panel {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 40;
+  width: min(18.5rem, calc(100vw - 2rem));
+  padding: 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.85rem;
+  background: #16232b;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+.admin-quick-set-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 0.8125rem;
+  color: var(--admin-text);
+}
+
+.admin-quick-set-row:first-of-type {
+  border-top: none;
+  padding-top: 0.15rem;
+}
+
 @keyframes admin-toast-in {
   from {
     opacity: 0;
-    transform: translateY(100%);
+    transform: translate(-50%, 12px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate(-50%, 0);
   }
 }
 
 .admin-toast {
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  bottom: 1.25rem;
+  left: 50%;
+  right: auto;
   z-index: 120;
   display: flex;
   align-items: center;
-  gap: 0.85rem;
-  width: 100%;
-  max-width: none;
-  min-height: 3.25rem;
-  padding: 0.9rem 1.25rem;
-  border: none;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 0;
-  background: #101820;
-  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.35);
-  animation: admin-toast-in 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@media (min-width: 1024px) {
-  .admin-toast {
-    left: 250px;
-    width: auto;
-  }
+  gap: 0.75rem;
+  width: max-content;
+  max-width: min(22rem, calc(100vw - 2rem));
+  min-height: 0;
+  padding: 0.7rem 0.75rem 0.7rem 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0.85rem;
+  background: #16232b;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  animation: admin-toast-in 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateX(-50%);
 }
 
 .admin-toast-success {
-  background: linear-gradient(90deg, #0f241f 0%, #101820 42%);
-  border-top-color: rgba(82, 214, 181, 0.45);
+  background: #143028;
+  border-color: rgba(82, 214, 181, 0.4);
 }
 
 .admin-toast-error {
-  background: linear-gradient(90deg, #2a1418 0%, #101820 42%);
-  border-top-color: rgba(248, 113, 113, 0.5);
+  background: #2a1619;
+  border-color: rgba(248, 113, 113, 0.45);
 }
 
 .admin-toast-icon {
@@ -727,29 +753,30 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 2rem;
-  height: 2rem;
+  width: 1.75rem;
+  height: 1.75rem;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.06);
 }
 
 .admin-toast-success .admin-toast-icon {
-  color: var(--admin-mint);
-  background: rgba(82, 214, 181, 0.14);
+  color: #52d6b5;
+  background: rgba(82, 214, 181, 0.16);
 }
 
 .admin-toast-error .admin-toast-icon {
-  color: var(--admin-danger);
-  background: rgba(248, 113, 113, 0.14);
+  color: #f87171;
+  background: rgba(248, 113, 113, 0.16);
 }
 
 .admin-toast-msg {
   flex: 1;
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 0.875rem;
   font-weight: 500;
   letter-spacing: 0.01em;
-  color: var(--admin-text);
+  color: #e8f3f6;
+  line-height: 1.35;
 }
 
 .admin-toast-close {
@@ -757,18 +784,18 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 2rem;
-  height: 2rem;
+  width: 1.75rem;
+  height: 1.75rem;
   border: none;
   border-radius: 0.5rem;
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--admin-muted);
+  background: transparent;
+  color: rgba(232, 243, 246, 0.55);
   cursor: pointer;
 }
 
 .admin-toast-close:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--admin-text);
+  background: rgba(255, 255, 255, 0.08);
+  color: #e8f3f6;
 }
 
 .admin-icon-pick-trigger {
@@ -1122,6 +1149,29 @@
 
 .ck.ck-button-save {
   color: #36b2cc !important;
+}
+
+@keyframes admin-login-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.admin-login-spinner {
+  display: inline-block;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 9999px;
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  border-top-color: #36b2cc;
+  animation: admin-login-spin 0.7s linear infinite;
+}
+
+.admin-login-spinner--sm {
+  width: 1rem;
+  height: 1rem;
+  border-color: rgba(6, 32, 40, 0.25);
+  border-top-color: #062028;
 }
 
 /* Loading skeletons — keep layout stable while lists fetch */

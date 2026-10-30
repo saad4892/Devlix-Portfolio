@@ -1,12 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { adminFetch } from "@/components/admin/adminApi";
 
 export default function AdminLoginPage() {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -21,17 +19,31 @@ export default function AdminLoginPage() {
         method: "POST",
         body: JSON.stringify({ email, password }),
       });
-      router.push("/admin");
-      router.refresh();
+      // Hard navigate so the wait overlay stays until the panel actually loads
+      window.location.assign("/admin");
     } catch (err) {
       setError(err.message || "Login failed");
-    } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#0f1a20] px-4">
+    <div className="relative flex min-h-screen items-center justify-center bg-[#0f1a20] px-4">
+      {loading ? (
+        <div
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-[#0b1216]/92 backdrop-blur-sm"
+          role="status"
+          aria-live="polite"
+          aria-busy="true"
+        >
+          <span className="admin-login-spinner" aria-hidden="true" />
+          <p className="text-sm font-medium tracking-wide text-white/80">
+            Opening admin panel…
+          </p>
+          <p className="text-xs text-white/40">Please wait</p>
+        </div>
+      ) : null}
+
       <div className="w-full max-w-md rounded-2xl border border-white/10 bg-[#16232b] p-8 shadow-xl">
         <div className="mb-8 text-center">
           <Image
@@ -60,6 +72,7 @@ export default function AdminLoginPage() {
               onChange={(e) => setEmail(e.target.value)}
               required
               autoComplete="username"
+              disabled={loading}
               suppressHydrationWarning
             />
           </div>
@@ -75,6 +88,7 @@ export default function AdminLoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               required
               autoComplete="current-password"
+              disabled={loading}
               suppressHydrationWarning
             />
           </div>
@@ -84,9 +98,16 @@ export default function AdminLoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex w-full items-center justify-center rounded-xl bg-[#36b2cc] px-4 py-3 text-sm font-medium text-[#062028] transition hover:brightness-105 disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#36b2cc] px-4 py-3 text-sm font-medium text-[#062028] transition hover:brightness-105 disabled:opacity-60"
           >
-            {loading ? "Signing in..." : "Sign In"}
+            {loading ? (
+              <>
+                <span className="admin-login-spinner admin-login-spinner--sm" aria-hidden="true" />
+                Signing in…
+              </>
+            ) : (
+              "Sign In"
+            )}
           </button>
         </form>
       </div>

@@ -73,6 +73,7 @@ export const POST = asyncHandler(async () => {
         { label: "Blogs", href: "/blogs" },
         { label: "Contact", href: "/#contact" },
       ],
+      headerCta: { label: "Get Consultation", href: "/#contact" },
     },
     { upsert: true }
   );

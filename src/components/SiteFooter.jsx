@@ -1,9 +1,6 @@
-"use client";
-
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { FiMail, FiMapPin, FiPhone } from "react-icons/fi";
+import { optimizeImageUrl } from "@/lib/imageUrl";
 import { getSocialIcon, normalizeSocialLinks } from "@/lib/socialIcons";
 
 const QUICK_LINKS = [
@@ -16,14 +13,9 @@ const QUICK_LINKS = [
   { label: "Contact", href: "/#contact" },
 ];
 
-export default function Footer({ settings }) {
-  const pathname = usePathname();
+/** Server Footer — no client JS / react-icons on the critical path. */
+export default function SiteFooter({ settings }) {
   const year = new Date().getFullYear();
-
-  if (pathname?.startsWith("/admin")) {
-    return null;
-  }
-
   const email = settings?.email || "hello@devlix.com";
   const phone = settings?.phone || "+92 300 0000000";
   const address = settings?.address || "Lahore, Pakistan";
@@ -32,8 +24,10 @@ export default function Footer({ settings }) {
     "Software, websites, and growth solutions that help modern businesses ship faster and scale with confidence.";
   const copyrightText =
     settings?.copyrightText || "Built with care for modern brands.";
-  const logoUrl =
-    settings?.footerLogoUrl || "/images/devlix-logo-white.png";
+  const logoUrl = optimizeImageUrl(
+    settings?.footerLogoUrl || "/images/devlix-logo-white.png",
+    { width: 240, quality: 65 }
+  );
   const socialLinks = normalizeSocialLinks(settings);
   const quickLinks = settings?.footerLinks?.length
     ? settings.footerLinks
@@ -53,6 +47,7 @@ export default function Footer({ settings }) {
                 width={120}
                 height={36}
                 className="h-8 w-auto"
+                unoptimized={logoUrl.includes("res.cloudinary.com")}
               />
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/70">
@@ -62,13 +57,11 @@ export default function Footer({ settings }) {
               <div className="mt-5 flex flex-wrap items-center gap-2.5">
                 {socialLinks.map((item, index) => {
                   const Icon = getSocialIcon(item.icon);
-                  const href = item.href.startsWith("mailto:")
-                    ? item.href
-                    : item.href;
+                  const href = item.href || "#";
                   return (
                     <Link
                       key={`${item.label}-${index}`}
-                      href={href || "#"}
+                      href={href}
                       aria-label={item.label || "Social link"}
                       target={href.startsWith("http") ? "_blank" : undefined}
                       rel={
@@ -96,6 +89,7 @@ export default function Footer({ settings }) {
                   <Link
                     href={link.href}
                     className="link-underline link-underline--primary text-sm text-white/75 transition-colors hover:text-primary"
+                    prefetch
                   >
                     {link.label}
                   </Link>
@@ -110,7 +104,7 @@ export default function Footer({ settings }) {
             </p>
             <ul className="mt-4 space-y-3 text-sm text-white/75">
               <li className="flex items-start gap-2.5">
-                <FiMapPin size={16} className="mt-0.5 shrink-0 text-primary" />
+                <PinIcon />
                 {address}
               </li>
               <li>
@@ -118,7 +112,7 @@ export default function Footer({ settings }) {
                   href={`mailto:${email}`}
                   className="link-underline link-underline--primary inline-flex items-center gap-2.5 transition-colors hover:text-primary"
                 >
-                  <FiMail size={16} className="shrink-0 text-primary" />
+                  <MailIcon />
                   {email}
                 </a>
               </li>
@@ -127,7 +121,7 @@ export default function Footer({ settings }) {
                   href={`tel:${phone.replace(/\s/g, "")}`}
                   className="link-underline link-underline--primary inline-flex items-center gap-2.5 transition-colors hover:text-primary"
                 >
-                  <FiPhone size={16} className="shrink-0 text-primary" />
+                  <PhoneIcon />
                   {phone}
                 </a>
               </li>
@@ -143,5 +137,74 @@ export default function Footer({ settings }) {
         </div>
       </div>
     </footer>
+  );
+}
+
+function PinIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      className="mt-0.5 shrink-0 text-primary"
+      aria-hidden="true"
+    >
+      <path
+        d="M12 21s7-5.2 7-11a7 7 0 10-14 0c0 5.8 7 11 7 11z"
+        stroke="currentColor"
+        strokeWidth="1.8"
+      />
+      <circle cx="12" cy="10" r="2.2" stroke="currentColor" strokeWidth="1.8" />
+    </svg>
+  );
+}
+
+function MailIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      className="shrink-0 text-primary"
+      aria-hidden="true"
+    >
+      <rect
+        x="3"
+        y="5"
+        width="18"
+        height="14"
+        rx="2"
+        stroke="currentColor"
+        strokeWidth="1.8"
+      />
+      <path
+        d="M4 7l8 6 8-6"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function PhoneIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      className="shrink-0 text-primary"
+      aria-hidden="true"
+    >
+      <path
+        d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 006 6l1.5-2 4 1.5v3A2 2 0 0118.5 20 14.5 14.5 0 013.5 5a2 2 0 013-1.5z"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }

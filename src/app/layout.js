@@ -1,13 +1,22 @@
-import CustomCursor from "@/components/CustomCursor";
-import Footer from "@/components/Footer";
+import { Plus_Jakarta_Sans } from "next/font/google";
+import AdminHide from "@/components/AdminHide";
 import Header from "@/components/Header";
+import PublicChrome from "@/components/PublicChrome";
+import SiteFooter from "@/components/SiteFooter";
 import { getSiteSettings } from "@/lib/content";
+import { optimizeImageUrl } from "@/lib/imageUrl";
 import "./globals.css";
 
-// Fresh settings/nav/footer on each request so admin saves show immediately
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
-export const fetchCache = "force-no-store";
+const sans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  display: "swap",
+  preload: true,
+  variable: "--font-sans-flex",
+  weight: ["400", "500", "600"],
+  adjustFontFallback: true,
+});
+
+export const revalidate = 60;
 
 export const metadata = {
   title: "Devlix",
@@ -19,29 +28,27 @@ export const metadata = {
 
 export default async function RootLayout({ children }) {
   const settings = await getSiteSettings();
+  const chromeLogo = optimizeImageUrl(
+    settings?.footerLogoUrl ||
+      settings?.logoUrl ||
+      "/images/devlix-logo-white.png",
+    { width: 240, quality: 65 }
+  );
 
   return (
-    <html lang="en" className="h-full">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html lang="en" className={`h-full ${sans.variable}`}>
       <body
-        className="flex min-h-full flex-col bg-bg-main font-sans text-text-primary"
+        className={`${sans.className} flex min-h-full flex-col bg-bg-main font-sans text-text-primary`}
         suppressHydrationWarning
       >
-        <CustomCursor />
-        <Header settings={settings} />
+        <PublicChrome logoUrl={chromeLogo} />
+        <AdminHide>
+          <Header settings={settings} />
+        </AdminHide>
         {children}
-        <Footer settings={settings} />
+        <AdminHide>
+          <SiteFooter settings={settings} />
+        </AdminHide>
       </body>
     </html>
   );

@@ -21,14 +21,28 @@ export const PUT = asyncHandler(async (request, { params }) => {
   const body = await request.json();
   await connectDB();
 
-  if (body.slug) {
-    body.slug = String(body.slug).trim().toLowerCase();
+  const $set = { ...body };
+  delete $set._id;
+  delete $set.__v;
+  delete $set.createdAt;
+  delete $set.updatedAt;
+
+  if ($set.slug) {
+    $set.slug = String($set.slug).trim().toLowerCase();
   }
 
-  const service = await Service.findByIdAndUpdate(id, body, {
-    new: true,
-    runValidators: true,
-  });
+  if ($set.homeFeatured === false) {
+    $set.homeHighlight = false;
+  }
+
+  const service = await Service.findByIdAndUpdate(
+    id,
+    { $set },
+    {
+      new: true,
+      runValidators: true,
+    }
+  );
 
   if (!service) throw new NotFoundError("Service not found");
   revalidatePublicSite();

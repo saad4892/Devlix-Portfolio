@@ -6,6 +6,7 @@ import { FiEdit2, FiPlus, FiTrash2 } from "react-icons/fi";
 import AdminShell from "@/components/admin/AdminShell";
 import { AdminTableSkeleton } from "@/components/admin/AdminSkeleton";
 import AdminViewLink from "@/components/admin/AdminViewLink";
+import ServiceQuickSettings from "@/components/admin/ServiceQuickSettings";
 import { adminFetch } from "@/components/admin/adminApi";
 
 export default function AdminServicesPage() {
@@ -24,6 +25,16 @@ export default function AdminServicesPage() {
   useEffect(() => {
     load();
   }, []);
+
+  const patchItem = (updated) => {
+    if (!updated?._id) {
+      load();
+      return;
+    }
+    setItems((prev) =>
+      prev.map((row) => (row._id === updated._id ? { ...row, ...updated } : row))
+    );
+  };
 
   const remove = async (id) => {
     if (!confirm("Delete this service?")) return;
@@ -89,6 +100,7 @@ export default function AdminServicesPage() {
                     <td>{item.order}</td>
                     <td>
                       <div className="flex justify-end gap-2">
+                        <ServiceQuickSettings item={item} onUpdated={patchItem} />
                         <AdminViewLink
                           href={item.slug ? `/services/${item.slug}` : null}
                         />

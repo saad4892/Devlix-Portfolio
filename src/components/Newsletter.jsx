@@ -1,8 +1,15 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useState } from "react";
 import { FiArrowRight } from "react-icons/fi";
-import NewsletterVisual from "@/components/NewsletterVisual";
+
+const NewsletterVisual = dynamic(() => import("@/components/NewsletterVisual"), {
+  ssr: false,
+  loading: () => (
+    <div className="aspect-[4/3] w-full rounded-2xl bg-white/5" aria-hidden="true" />
+  ),
+});
 
 export default function Newsletter({ content }) {
   const [value, setValue] = useState("");

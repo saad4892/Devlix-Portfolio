@@ -63,12 +63,12 @@ export default function ServicesPageHero() {
             className="services-hero-line mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-4"
             style={{ "--services-hero-delay": "2.35s" }}
           >
-            <Link
-              href="/#contact"
+            <a
+              href="#estimate"
               className="btn-scale-fill btn-scale-fill--primary inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-medium"
             >
               Request Free Quote
-            </Link>
+            </a>
             <a
               href="#services-list"
               className="btn-scale-fill btn-scale-fill--outline inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium"

@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { optimizeImageUrl } from "@/lib/imageUrl";
 
 const NAV_LINKS = [
   { label: "Home", href: "/#home" },
@@ -30,31 +31,35 @@ export default function Header({ settings }) {
   const onServices = pathname === "/services";
   const email = settings?.email || "hello@devlix.com";
   const hours = settings?.hours || "Mon – Fri: 9:00 AM – 6:00 PM";
-  const logoUrl = settings?.logoUrl || "/images/devlix-logo.png";
+  const logoUrl = optimizeImageUrl(
+    settings?.logoUrl || "/images/devlix-logo.png",
+    { width: 280, quality: 65 }
+  );
   const navLinks = settings?.navLinks?.length ? settings.navLinks : NAV_LINKS;
+  const headerCta = {
+    label: settings?.headerCta?.label || "Get Consultation",
+    href: settings?.headerCta?.href || "/#contact",
+  };
   const isAdmin = pathname?.startsWith("/admin");
 
   useEffect(() => {
     if (isAdmin) return undefined;
     lastY.current = window.scrollY;
+    let ticking = false;
 
     const onScroll = () => {
-      if (open) return;
-
-      const y = window.scrollY;
-      const delta = y - lastY.current;
-
-      setScrolled(y > 24);
-
-      if (y < 80) {
-        setNavHidden(false);
-      } else if (delta > 6) {
-        setNavHidden(true);
-      } else if (delta < -6) {
-        setNavHidden(false);
-      }
-
-      lastY.current = y;
+      if (open || ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        const y = window.scrollY;
+        const delta = y - lastY.current;
+        setScrolled(y > 24);
+        if (y < 80) setNavHidden(false);
+        else if (delta > 6) setNavHidden(true);
+        else if (delta < -6) setNavHidden(false);
+        lastY.current = y;
+      });
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -70,10 +75,6 @@ export default function Header({ settings }) {
   }, [open, isAdmin]);
 
   const closeMenu = () => setOpen(false);
-
-  if (isAdmin) {
-    return null;
-  }
 
   return (
     <>
@@ -122,7 +123,9 @@ export default function Header({ settings }) {
               width={150}
               height={42}
               className="h-9 w-auto object-contain sm:h-10"
-              priority
+              sizes="150px"
+              quality={65}
+              unoptimized={logoUrl.includes("res.cloudinary.com")}
             />
           </Link>
 
@@ -131,6 +134,7 @@ export default function Header({ settings }) {
               <Link
                 key={link.href}
                 href={link.href}
+                prefetch
                 className={`link-underline link-underline--primary text-[15px] font-medium transition-colors hover:text-primary ${
                   (onServices && link.href === "/services") ||
                   (!onServices && link.href === "/#home")
@@ -145,10 +149,10 @@ export default function Header({ settings }) {
 
           <div className="flex items-center gap-3">
             <Link
-              href="/#contact"
+              href={headerCta.href}
               className="btn-scale-fill btn-scale-fill--primary hidden rounded-full px-5 py-2.5 text-sm font-medium sm:inline-flex"
             >
-              Get Consultation
+              {headerCta.label}
             </Link>
 
             <button
@@ -254,11 +258,11 @@ export default function Header({ settings }) {
 
           <div className="border-t border-border px-5 py-5">
             <Link
-              href="/#contact"
+              href={headerCta.href}
               className="btn-scale-fill btn-scale-fill--primary flex w-full items-center justify-center rounded-full px-5 py-3.5 text-sm font-medium"
               onClick={closeMenu}
             >
-              Get Consultation
+              {headerCta.label}
             </Link>
           </div>
         </aside>

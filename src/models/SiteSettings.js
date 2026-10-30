@@ -59,6 +59,11 @@ const SiteSettingsSchema = new mongoose.Schema(
         { label: "Contact", href: "/#contact" },
       ],
     },
+    /** Mixed so hot-reload / older model caches never strip CTA updates */
+    headerCta: {
+      type: mongoose.Schema.Types.Mixed,
+      default: () => ({ label: "Get Consultation", href: "/#contact" }),
+    },
     footerLinks: {
       type: [
         {
@@ -80,6 +85,12 @@ const SiteSettingsSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-export const SiteSettings =
-  mongoose.models.SiteSettings ||
-  mongoose.model("SiteSettings", SiteSettingsSchema);
+// Next.js HMR keeps the first compiled model — recreate so new paths apply
+if (mongoose.models.SiteSettings) {
+  delete mongoose.models.SiteSettings;
+}
+if (mongoose.connection?.models?.SiteSettings) {
+  delete mongoose.connection.models.SiteSettings;
+}
+
+export const SiteSettings = mongoose.model("SiteSettings", SiteSettingsSchema);
