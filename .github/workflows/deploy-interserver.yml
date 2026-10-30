@@ -1,4 +1,6 @@
 # Push to main → Linux build → FTP to InterServer → Passenger restart
+# Uses custom uploader (scripts/ci-ftp-deploy.mjs) because InterServer FTP
+# returns 550 on CWD into Next.js dirs like `_not-found.segments`.
 name: Deploy InterServer
 
 on:
@@ -13,14 +15,12 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
-      # Accept either FTP_HOST or FTP_SERVER (common typo / alternate name)
       FTP_SERVER: ${{ secrets.FTP_HOST || secrets.FTP_SERVER }}
       FTP_USERNAME: ${{ secrets.FTP_USER || secrets.FTP_USERNAME }}
       FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-      # Default to app root on this FTP account
-      FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR || './' }}
+      FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR || '.' }}
 
     steps:
       - name: Checkout
@@ -30,7 +30,7 @@ jobs:
         run: |
           ok=1
           if [ -z "$FTP_SERVER" ]; then
-            echo "::error::Missing secret FTP_HOST (or FTP_SERVER). Add it in Repo → Settings → Secrets and variables → Actions"
+            echo "::error::Missing secret FTP_HOST (or FTP_SERVER)"
             ok=0
           else
             echo "FTP server secret: present"
@@ -72,41 +72,10 @@ jobs:
           CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
         run: npm run build
 
-      - name: FTP upload (app files + Linux .next)
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ env.FTP_SERVER }}
-          username: ${{ env.FTP_USERNAME }}
-          password: ${{ env.FTP_PASSWORD }}
-          server-dir: ${{ env.FTP_SERVER_DIR }}
-          protocol: ftp
-          timeout: 600000
-          dangerous-clean-slate: false
-          exclude: |
-            **/.git*
-            **/.git*/**
-            **/node_modules/**
-            **/.env
-            **/.env.*
-            **/.cursor/**
-            **/.github/**
-            **/agent-transcripts/**
-            **/*.md
-            **/AGENTS.md
-            **/.DS_Store
-
-      - name: Prepare Passenger restart file
-        run: |
-          mkdir -p deploy-restart/tmp
-          date -u > deploy-restart/tmp/restart.txt
-
-      - name: Passenger restart (tmp/restart.txt)
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ env.FTP_SERVER }}
-          username: ${{ env.FTP_USERNAME }}
-          password: ${{ env.FTP_PASSWORD }}
-          server-dir: ${{ env.FTP_SERVER_DIR }}
-          protocol: ftp
-          local-dir: ./deploy-restart/
-          dangerous-clean-slate: false
+      - name: FTP upload (path-safe for .segments dirs)
+        env:
+          FTP_HOST: ${{ env.FTP_SERVER }}
+          FTP_USER: ${{ env.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ env.FTP_PASSWORD }}
+          FTP_SERVER_DIR: ${{ env.FTP_SERVER_DIR }}
+        run: node scripts/ci-ftp-deploy.mjs

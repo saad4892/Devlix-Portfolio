@@ -14,7 +14,8 @@
     "smoke": "node scripts/smoke-demo.mjs",
     "ftp:probe": "node scripts/ftp-probe.mjs",
     "deploy": "node scripts/deploy-ftp.mjs",
-    "deploy:ftp": "node scripts/deploy-ftp.mjs"
+    "deploy:ftp": "node scripts/deploy-ftp.mjs",
+    "deploy:ci-ftp": "node scripts/ci-ftp-deploy.mjs"
   },
   "dependencies": {
     "@ckeditor/ckeditor5-react": "^12.0.0",
