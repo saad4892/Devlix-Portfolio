@@ -14,10 +14,43 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      # Accept either FTP_HOST or FTP_SERVER (common typo / alternate name)
+      FTP_SERVER: ${{ secrets.FTP_HOST || secrets.FTP_SERVER }}
+      FTP_USERNAME: ${{ secrets.FTP_USER || secrets.FTP_USERNAME }}
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+      # Default to app root on this FTP account
+      FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR || './' }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Check FTP secrets
+        run: |
+          ok=1
+          if [ -z "$FTP_SERVER" ]; then
+            echo "::error::Missing secret FTP_HOST (or FTP_SERVER). Add it in Repo → Settings → Secrets and variables → Actions"
+            ok=0
+          else
+            echo "FTP server secret: present"
+          fi
+          if [ -z "$FTP_USERNAME" ]; then
+            echo "::error::Missing secret FTP_USER (or FTP_USERNAME)"
+            ok=0
+          else
+            echo "FTP user secret: present"
+          fi
+          if [ -z "$FTP_PASSWORD" ]; then
+            echo "::error::Missing secret FTP_PASSWORD"
+            ok=0
+          else
+            echo "FTP password secret: present"
+          fi
+          echo "FTP_SERVER_DIR=$FTP_SERVER_DIR"
+          if [ "$ok" -ne 1 ]; then
+            exit 1
+          fi
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -26,12 +59,10 @@ jobs:
           cache: npm
 
       - name: Install
-        # npm install (not ci): lock can miss optional platform deps like @emnapi/*
         run: npm install --no-audit --no-fund
 
       - name: Build
         env:
-          # Optional but recommended: same Mongo as production so SSG matches live CMS
           MONGODB_URI: ${{ secrets.MONGODB_URI }}
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
           ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
@@ -44,10 +75,10 @@ jobs:
       - name: FTP upload (app files + Linux .next)
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.FTP_HOST }}
-          username: ${{ secrets.FTP_USER }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          server-dir: ${{ secrets.FTP_SERVER_DIR }}
+          server: ${{ env.FTP_SERVER }}
+          username: ${{ env.FTP_USERNAME }}
+          password: ${{ env.FTP_PASSWORD }}
+          server-dir: ${{ env.FTP_SERVER_DIR }}
           protocol: ftp
           timeout: 600000
           dangerous-clean-slate: false
@@ -72,10 +103,10 @@ jobs:
       - name: Passenger restart (tmp/restart.txt)
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.FTP_HOST }}
-          username: ${{ secrets.FTP_USER }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          server-dir: ${{ secrets.FTP_SERVER_DIR }}
+          server: ${{ env.FTP_SERVER }}
+          username: ${{ env.FTP_USERNAME }}
+          password: ${{ env.FTP_PASSWORD }}
+          server-dir: ${{ env.FTP_SERVER_DIR }}
           protocol: ftp
           local-dir: ./deploy-restart/
           dangerous-clean-slate: false
