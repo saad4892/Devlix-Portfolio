@@ -1,6 +1,6 @@
-/**
- * Assembles ./publish — only files to FTP to InterServer.
- * Server runs install + build (Linux .next). Do not upload local .next.
+﻿/**
+ * Completes ./publish after Next.js writes the production build there.
+ * The build output must be preserved for FTP deployment.
  *
  * Usage: npm run build  (or: npm run pack)
  */
@@ -9,7 +9,6 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
-  rmSync,
   writeFileSync,
 } from "fs";
 import { join, dirname } from "path";
@@ -18,7 +17,6 @@ import { fileURLToPath } from "url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "publish");
 
-if (existsSync(out)) rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 
 for (const dir of ["src", "public"]) {
@@ -30,7 +28,7 @@ for (const dir of ["src", "public"]) {
 
 for (const file of [
   "package-lock.json",
-  "next.config.mjs",
+  "next.config.mjs", "postcss.config.mjs",
   "server.js",
   "jsconfig.json",
 ]) {
@@ -59,18 +57,18 @@ npm run build
 echo "==> Passenger restart"
 mkdir -p tmp
 touch tmp/restart.txt
-echo "✓ Live."
+echo "âœ“ Live."
 `,
   { encoding: "utf8" },
 );
 
 writeFileSync(
   join(out, "README-PUBLISH.txt"),
-  `1. FTP everything in this folder to the Node app root
-2. Add .env on the server (MONGODB_URI, JWT_SECRET, …)
-3. bash server-update.sh
+  `1. Upload this folder as /publish inside the Node app root; it contains the local production build.
+2. Keep server.js, package.json, node_modules, and .env.local in the Node app root.
+3. Restart the Node app after uploading.
 `,
   { encoding: "utf8" },
 );
 
-console.log("✓ publish/ ready — FTP this folder, then bash server-update.sh on server");
+console.log("âœ“ publish/ ready â€” FTP this folder, then bash server-update.sh on server");

@@ -1,14 +1,16 @@
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  /* config options here */
+  distDir: "publish",
   reactCompiler: true,
+
   experimental: {
     optimizePackageImports: ["react-icons"],
   },
+
   async headers() {
     return [
       {
-        // Keep admin fresh; public pages use ISR + revalidateTag after CMS saves
         source: "/admin/:path*",
         headers: [
           {
@@ -28,19 +30,18 @@ const nextConfig = {
       },
     ];
   },
+
   images: {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 86400,
     deviceSizes: [640, 750, 828, 1080, 1200],
     imageSizes: [32, 48, 64, 96, 128, 256],
+
     localPatterns: [
-      {
-        pathname: "/images/**",
-      },
-      {
-        pathname: "/uploads/**",
-      },
+      { pathname: "/images/**" },
+      { pathname: "/uploads/**" },
     ],
+
     remotePatterns: [
       {
         protocol: "https",
@@ -48,14 +49,6 @@ const nextConfig = {
         pathname: "/**",
       },
     ],
-  },
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
   },
 };
 
