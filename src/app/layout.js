@@ -63,6 +63,33 @@ export default async function RootLayout({ children }) {
         className={`${sans.className} flex min-h-full flex-col bg-bg-main font-sans text-text-primary`}
         suppressHydrationWarning
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@graph": [
+                {
+                  "@type": "Organization",
+                  "@id": "https://devlixsolution.com/#organization",
+                  name: "Devlix",
+                  url: "https://devlixsolution.com",
+                  logo: "https://devlixsolution.com/images/devlix-logo.png",
+                  email: "info.devlixsolution@gmail.com",
+                },
+                {
+                  "@type": "WebSite",
+                  "@id": "https://devlixsolution.com/#website",
+                  url: "https://devlixsolution.com",
+                  name: "Devlix",
+                  publisher: {
+                    "@id": "https://devlixsolution.com/#organization",
+                  },
+                },
+              ],
+            }),
+          }}
+        />
         <PublicChrome logoUrl={chromeLogo} />
         <AdminHide>
           <Header settings={settings} />
