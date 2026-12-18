@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { pageMetadata } from "@/lib/seo";
 import TeamDetail from "@/components/TeamDetail";
 import { getPublishedTeam, getTeamMemberBySlug } from "@/lib/content";
 
@@ -15,10 +16,11 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const member = await getTeamMemberBySlug(slug);
   if (!member) return { title: "Team | Devlix" };
-  return {
+  return pageMetadata({
     title: `${member.name} | Devlix Team`,
     description: member.headline || member.about || member.role,
-  };
+    path: `/team/${slug}`,
+  });
 }
 
 export default async function TeamMemberPage({ params }) {

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { pageMetadata } from "@/lib/seo";
 import PortfolioDetail from "@/components/PortfolioDetail";
 import {
   getHomeSection,
@@ -19,10 +20,11 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const project = await getPortfolioBySlug(slug);
   if (!project) return { title: "Portfolio | Devlix" };
-  return {
+  return pageMetadata({
     title: `${project.title} | Devlix Portfolio`,
     description: project.description || project.meta,
-  };
+    path: `/portfolio/${slug}`,
+  });
 }
 
 export default async function PortfolioDetailPage({ params }) {

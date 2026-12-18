@@ -19,8 +19,30 @@ const sans = Plus_Jakarta_Sans({
 export const revalidate = 60;
 
 export const metadata = {
-  title: "Devlix",
-  description: "Devlix web application",
+  metadataBase: new URL("https://devlixsolution.com"),
+  title: {
+    default: "Devlix | Healthcare Software, Medical SEO & AI Agents",
+    template: "%s",
+  },
+  description:
+    "Devlix builds clinic software, medical websites, local SEO and AI appointment agents for healthcare practices.",
+  alternates: { canonical: "https://devlixsolution.com" },
+  openGraph: {
+    title: "Devlix | Healthcare Software, Medical SEO & AI Agents",
+    description:
+      "Clinic software, medical websites, local SEO and AI appointment agents for healthcare practices.",
+    url: "https://devlixsolution.com",
+    siteName: "Devlix",
+    type: "website",
+    images: [{ url: "/images/hero-img.webp" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Devlix | Healthcare Software, Medical SEO & AI Agents",
+    description:
+      "Clinic software, medical websites, local SEO and AI appointment agents for healthcare practices.",
+    images: ["/images/hero-img.webp"],
+  },
   icons: {
     icon: "/favicon.png",
   },

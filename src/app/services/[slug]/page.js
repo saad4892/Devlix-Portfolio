@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { pageMetadata } from "@/lib/seo";
 import ServiceDetail from "@/components/ServiceDetail";
 import { getPublishedServices, getServiceBySlug } from "@/lib/content";
 
@@ -17,10 +18,11 @@ export async function generateMetadata({ params }) {
   if (!service) {
     return { title: "Service | Devlix" };
   }
-  return {
+  return pageMetadata({
     title: `${service.title} | Devlix`,
     description: service.description,
-  };
+    path: `/services/${slug}`,
+  });
 }
 
 export default async function ServiceDetailPage({ params }) {

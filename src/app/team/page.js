@@ -1,4 +1,5 @@
 import Contact from "@/components/Contact";
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import Newsletter from "@/components/Newsletter";
@@ -7,11 +8,12 @@ import ServicesEstimate from "@/components/ServicesEstimate";
 import TeamPageHero from "@/components/TeamPageHero";
 import { getHomeSection, getPublishedTeam } from "@/lib/content";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Team | Devlix",
   description:
     "Meet the Devlix team — designers and engineers building software, websites, and growth systems.",
-};
+  path: "/team",
+});
 
 export default async function TeamPage() {
   const [members, newsletter, contact] = await Promise.all([

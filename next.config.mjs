@@ -3,6 +3,19 @@
 const nextConfig = {
   distDir: "publish",
   reactCompiler: true,
+  compress: true,
+  poweredByHeader: false,
+
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.devlixsolution.com" }],
+        destination: "https://devlixsolution.com/:path*",
+        permanent: true,
+      },
+    ];
+  },
 
   experimental: {
     optimizePackageImports: ["react-icons"],

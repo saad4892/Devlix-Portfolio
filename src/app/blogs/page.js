@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import { FiCalendar } from "react-icons/fi";
 import Contact from "@/components/Contact";
@@ -6,10 +7,12 @@ import Newsletter from "@/components/Newsletter";
 import ScrollAnimations from "@/components/ScrollAnimations";
 import { getHomeSection, getPublishedBlogs } from "@/lib/content";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "Blogs | Devlix",
-  description: "Insights on web development, design, SEO, and digital growth from Devlix.",
-};
+  description:
+    "Insights on web development, design, SEO, and digital growth from Devlix.",
+  path: "/blogs",
+});
 
 export default async function BlogsPage() {
   const [blogs, newsletter, contact] = await Promise.all([

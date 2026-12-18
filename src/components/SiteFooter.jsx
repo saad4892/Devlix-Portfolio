@@ -55,7 +55,9 @@ export default function SiteFooter({ settings }) {
             </p>
             {socialLinks.length ? (
               <div className="mt-5 flex flex-wrap items-center gap-2.5">
-                {socialLinks.map((item, index) => {
+                {socialLinks
+                  .filter((item) => item.href && item.href !== "#")
+                  .map((item, index) => {
                   const Icon = getSocialIcon(item.icon);
                   const href = item.href || "#";
                   return (

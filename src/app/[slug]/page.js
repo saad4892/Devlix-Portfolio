@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { pageMetadata } from "@/lib/seo";
 import CmsPageDetail from "@/components/CmsPageDetail";
 import {
   getCmsPageBySlug,
@@ -41,10 +42,11 @@ export async function generateMetadata({ params }) {
   if (RESERVED.has(slug)) return {};
   const page = await getCmsPageBySlug(slug);
   if (!page) return { title: "Page | Devlix" };
-  return {
+  return pageMetadata({
     title: `${page.title} | Devlix`,
     description: page.excerpt || page.title,
-  };
+    path: `/${slug}`,
+  });
 }
 
 export default async function CmsSlugPage({ params }) {

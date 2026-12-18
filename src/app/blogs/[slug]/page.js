@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { pageMetadata } from "@/lib/seo";
 import BlogDetail from "@/components/BlogDetail";
 import { getBlogBySlug, getPublishedBlogs } from "@/lib/content";
 
@@ -15,10 +16,11 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const blog = await getBlogBySlug(slug);
   if (!blog) return { title: "Blog | Devlix" };
-  return {
+  return pageMetadata({
     title: `${blog.title} | Devlix Blog`,
     description: blog.excerpt || blog.title,
-  };
+    path: `/blogs/${slug}`,
+  });
 }
 
 export default async function BlogDetailPage({ params }) {
