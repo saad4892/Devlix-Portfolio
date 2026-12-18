@@ -1,18 +1,11 @@
-import About from "@/components/About";
+import dynamic from "next/dynamic";
 import BenefitCards from "@/components/BenefitCards";
 import Blogs from "@/components/Blogs";
-import Contact from "@/components/Contact";
-import FAQ from "@/components/FAQ";
 import HowItWorks from "@/components/HowItWorks";
 import LogoSlider from "@/components/LogoSlider";
-import Newsletter from "@/components/Newsletter";
-import Packages from "@/components/Packages";
-import Portfolio from "@/components/Portfolio";
 import Services from "@/components/Services";
 import Stacks from "@/components/Stacks";
-import Stats from "@/components/Stats";
 import Team from "@/components/Team";
-import Testimonials from "@/components/Testimonials";
 import TrustPoints from "@/components/TrustPoints";
 import {
   getAllHomeSections,
@@ -25,6 +18,20 @@ import {
   getPublishedReviews,
   getPublishedServices,
 } from "@/lib/content";
+
+/**
+ * Below-fold interactive sections: code-split so their JS is not part of the
+ * initial home bundle. SSR stays on (default) — HTML, SEO and every feature
+ * render exactly as before; only the client JS loads in separate chunks.
+ */
+const About = dynamic(() => import("@/components/About"));
+const Contact = dynamic(() => import("@/components/Contact"));
+const FAQ = dynamic(() => import("@/components/FAQ"));
+const Newsletter = dynamic(() => import("@/components/Newsletter"));
+const Packages = dynamic(() => import("@/components/Packages"));
+const Portfolio = dynamic(() => import("@/components/Portfolio"));
+const Stats = dynamic(() => import("@/components/Stats"));
+const Testimonials = dynamic(() => import("@/components/Testimonials"));
 
 /** Below-hero home content — streamed so hero can paint first. */
 export default async function HomeRest() {

@@ -120,7 +120,6 @@ export default function About({ content, statsItems = [] }) {
                   fill
                   className="object-cover object-[center_30%]"
                   sizes="(max-width: 640px) 108px, 200px"
-                  priority
                 />
 
                 <div className="absolute inset-0 flex items-center justify-center bg-secondary/10 p-1.5 sm:p-2.5">

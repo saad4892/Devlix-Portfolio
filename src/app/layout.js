@@ -63,6 +63,9 @@ export default async function RootLayout({ children }) {
         className={`${sans.className} flex min-h-full flex-col bg-bg-main font-sans text-text-primary`}
         suppressHydrationWarning
       >
+        {/* CMS images are served from Cloudinary — warm the connection early */}
+        <link rel="preconnect" href="https://res.cloudinary.com" />
+        <link rel="dns-prefetch" href="https://res.cloudinary.com" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
