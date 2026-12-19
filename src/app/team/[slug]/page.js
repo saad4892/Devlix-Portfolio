@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { pageMetadata } from "@/lib/seo";
 import TeamDetail from "@/components/TeamDetail";
 import { getPublishedTeam, getTeamMemberBySlug } from "@/lib/content";
+import { JsonLd, personSchema } from "@/lib/schema";
 
 export async function generateStaticParams() {
   try {
@@ -27,5 +28,5 @@ export default async function TeamMemberPage({ params }) {
   const { slug } = await params;
   const member = await getTeamMemberBySlug(slug);
   if (!member) notFound();
-  return <TeamDetail member={member} />;
+  return (<><JsonLd data={personSchema(member)} /><TeamDetail member={member} /></>);
 }

@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { pageMetadata } from "@/lib/seo";
 import BlogDetail from "@/components/BlogDetail";
 import { getBlogBySlug, getPublishedBlogs } from "@/lib/content";
+import { JsonLd, blogSchema } from "@/lib/schema";
 
 export async function generateStaticParams() {
   try {
@@ -33,5 +34,5 @@ export default async function BlogDetailPage({ params }) {
 
   const related = all.filter((b) => b.slug !== blog.slug).slice(0, 3);
 
-  return <BlogDetail blog={blog} related={related} />;
+  return (<><JsonLd data={blogSchema(blog)} /><BlogDetail blog={blog} related={related} /></>);
 }
